@@ -1,0 +1,44 @@
+term,theme,mentions_28d,mentions_prior_28d,change
+attack,Violence,18,20,-2
+gunmen,Violence,9,8,1
+thugs,Violence,12,2,10
+violence,Violence,27,18,9
+convoy attack,Violence,9,12,-3
+kidnapped,Violence,8,4,4
+cult clash,Violence,7,8,-1
+protest,Violence,9,5,4
+ballot snatching,Violence,7,8,-1
+political violence,Violence,9,5,4
+INEC,INEC,31,26,5
+PVC collection,INEC,3,7,-4
+BVAS,INEC,3,5,-2
+IReV,INEC,3,1,2
+polling units,INEC,9,16,-7
+collation,INEC,5,3,2
+registration,INEC,14,14,0
+voter card,INEC,7,2,5
+INEC office,INEC,8,5,3
+election timetable,INEC,5,7,-2
+vote buying,Vote buying,23,7,16
+cash inducement,Vote buying,10,5,5
+vote selling,Vote buying,5,2,3
+bribery,Vote buying,2,4,-2
+inducement,Vote buying,15,8,7
+ballot buying,Vote buying,3,3,0
+fake news,Disinformation,13,5,8
+deepfake,Disinformation,10,2,8
+misinformation,Disinformation,3,3,0
+disinformation,Disinformation,3,1,2
+false claim,Disinformation,3,2,1
+rumour,Disinformation,3,2,1
+AI video,Disinformation,1,3,-2
+police,Security,16,12,4
+security,Security,11,13,-2
+curfew,Security,12,4,8
+observers,Security,8,4,4
+tribunal,Security,2,2,0
+court,Security,3,2,1
+arrest,Security,8,15,-7
+deployment,Security,2,0,2
+stakeholders,Security,1,3,-2
+peace accord,Security,1,3,-2

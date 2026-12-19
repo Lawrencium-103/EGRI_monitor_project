@@ -1,0 +1,9 @@
+key,value
+status,OK
+run_started_lagos,2026-12-19 16:31
+run_finished_lagos,2026-12-19 16:32
+data_version,2026-12-19.1
+verified_incidents,120
+last_news_collected_lagos,2026-12-19 16:10
+minutes_since_last_news,22
+notes,Sample data only. Synthetic records for development and demonstration.

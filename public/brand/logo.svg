@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="EGRI">
+  <circle cx="40" cy="40" r="37.5" fill="#182C5B" stroke="#E9C46A" stroke-width="1.5"/>
+  <circle cx="40" cy="40" r="33.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <text x="40" y="45.2" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="0.7" fill="#FFFFFF">EGRI</text>
+</svg>

@@ -1,0 +1,38 @@
+state,zone,risk_level,risk_approved_date,verified_total,verified_30d,verified_prior_30d,confirmed_deaths,confirmed_injuries,last_incident_date
+Abia,South-East,Low,2026-12-03,3,1,0,2,2,2026-11-23
+Adamawa,North-East,Low,2026-11-16,3,0,0,1,3,2026-10-18
+Akwa Ibom,South-South,Not assessed,,0,0,0,0,0,
+Anambra,South-East,Not assessed,,0,0,0,0,0,
+Bauchi,North-East,Medium,2026-11-14,4,1,0,0,3,2026-12-14
+Bayelsa,South-South,Not assessed,,0,0,0,0,0,
+Benue,North-Central,High,2026-12-02,10,3,1,5,8,2026-11-26
+Borno,North-East,Medium-High,2026-12-04,7,3,1,3,9,2026-12-11
+Cross River,South-South,Low,2026-11-24,3,0,0,1,3,2026-10-13
+Delta,South-South,High,2026-12-15,17,4,6,7,22,2026-12-12
+Ebonyi,South-East,Low,2026-11-12,3,1,0,2,2,2026-11-28
+Edo,South-South,Not assessed,,0,0,0,0,0,
+Ekiti,South-West,Not assessed,,0,0,0,0,0,
+Enugu,South-East,Medium,2026-11-30,4,1,0,2,5,2026-12-16
+FCT,North-Central,Not assessed,,0,0,0,0,0,
+Gombe,North-East,Not assessed,,0,0,0,0,0,
+Imo,South-East,Not assessed,,0,0,0,0,0,
+Jigawa,North-West,Not assessed,,0,0,0,0,0,
+Kaduna,North-West,High,2026-11-22,9,3,3,3,5,2026-12-19
+Kano,North-West,Medium-High,2026-11-19,6,3,3,3,7,2026-12-03
+Katsina,North-West,Medium-High,2026-12-01,6,1,3,1,6,2026-11-22
+Kebbi,North-West,Not assessed,,0,0,0,0,0,
+Kogi,North-Central,Medium,2026-12-06,3,0,1,0,2,2026-11-10
+Kwara,North-Central,Not assessed,,0,0,0,0,0,
+Lagos,South-West,Not assessed,,0,0,0,0,0,
+Nasarawa,North-Central,Medium,2026-11-21,4,2,1,3,5,2026-12-01
+Niger,North-Central,Medium,2026-11-17,3,0,1,1,3,2026-11-10
+Ogun,South-West,Not assessed,,0,0,0,0,0,
+Ondo,South-West,Not assessed,,0,0,0,0,0,
+Osun,South-West,Not assessed,,0,0,0,0,0,
+Oyo,South-West,Not assessed,,0,0,0,0,0,
+Plateau,North-Central,High,2026-11-28,11,3,5,2,11,2026-12-14
+Rivers,South-South,Medium,2026-11-27,4,1,3,2,3,2026-12-06
+Sokoto,North-West,Medium-High,2026-11-26,7,2,1,1,10,2026-12-09
+Taraba,North-East,Low,2026-11-29,3,1,1,2,4,2026-12-17
+Yobe,North-East,Not assessed,,0,0,0,0,0,
+Zamfara,North-West,Critical,2026-12-08,10,2,4,6,9,2026-12-08

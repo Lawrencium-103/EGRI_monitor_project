@@ -1,0 +1,75 @@
+state,lga,verified_total,verified_30d,confirmed_deaths
+Abia,Ohafia,1,0,1
+Abia,Isuikwuato,1,0,1
+Abia,Not recorded,1,1,0
+Adamawa,Mubi North,1,0,0
+Adamawa,Yola North,1,0,0
+Adamawa,Not recorded,1,0,1
+Bauchi,Ningi,2,1,0
+Bauchi,Not recorded,1,0,0
+Bauchi,Katagum,1,0,0
+Benue,Not recorded,5,0,2
+Benue,Otukpo,2,1,1
+Benue,Guma,2,2,1
+Benue,Gboko,1,0,1
+Borno,Jere,3,2,0
+Borno,Bama,1,0,1
+Borno,Not recorded,1,0,1
+Borno,Konduga,1,0,0
+Borno,Maiduguri,1,1,1
+Cross River,Ogoja,2,0,0
+Cross River,Calabar South,1,0,1
+Delta,Not recorded,9,2,6
+Delta,Isoko South,1,0,0
+Delta,Aniocha North,1,0,0
+Delta,Warri South-West,1,0,0
+Delta,Ika South,1,0,0
+Delta,Isoko North,1,0,0
+Delta,Ughelli South,1,0,0
+Delta,Ndokwa West,1,1,0
+Delta,Warri North,1,1,1
+Ebonyi,Not recorded,3,1,2
+Enugu,Enugu North,2,0,1
+Enugu,Nkanu West,1,0,0
+Enugu,Not recorded,1,1,1
+Kaduna,Chikun,3,2,1
+Kaduna,Not recorded,2,1,0
+Kaduna,Zaria,2,0,1
+Kaduna,Sabon Gari,1,0,1
+Kaduna,Kaduna South,1,0,0
+Kano,Nassarawa,2,0,1
+Kano,Kano Municipal,2,1,1
+Kano,Dala,1,1,1
+Kano,Not recorded,1,1,0
+Katsina,Daura,3,1,0
+Katsina,Not recorded,2,0,1
+Katsina,Dutsin-Ma,1,0,0
+Kogi,Kabba/Bunu,1,0,0
+Kogi,Not recorded,1,0,0
+Kogi,Ankpa,1,0,0
+Nasarawa,Not recorded,2,0,2
+Nasarawa,Nasarawa,1,1,0
+Nasarawa,Lafia,1,1,1
+Niger,Not recorded,2,0,0
+Niger,Chanchaga,1,0,1
+Plateau,Not recorded,4,2,2
+Plateau,Barkin Ladi,2,0,0
+Plateau,Riyom,2,0,0
+Plateau,Jos North,1,0,0
+Plateau,Mangu,1,0,0
+Plateau,Jos South,1,1,0
+Rivers,Eleme,1,0,0
+Rivers,Not recorded,1,0,1
+Rivers,Ikwerre,1,0,1
+Rivers,Obio/Akpor,1,1,0
+Sokoto,Sokoto South,2,0,1
+Sokoto,Gwadabawa,2,0,0
+Sokoto,Wamakko,2,1,0
+Sokoto,Not recorded,1,1,0
+Taraba,Not recorded,1,0,0
+Taraba,Wukari,1,0,1
+Taraba,Gassol,1,1,1
+Zamfara,Not recorded,4,1,2
+Zamfara,Zurmi,3,0,1
+Zamfara,Tsafe,2,0,2
+Zamfara,Gusau,1,1,1

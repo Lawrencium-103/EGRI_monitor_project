@@ -1,0 +1,43 @@
+month,category_group,category,verified_incidents,confirmed_deaths
+2026-07,Violence,Attack on rally,2,0
+2026-07,Violence,Thuggery or cult,1,1
+2026-07,Violence,Communal conflict,1,1
+2026-07,Intimidation,Intimidation,1,0
+2026-07,Other,Other,2,0
+2026-08,Violence,Attack on rally,4,2
+2026-08,Violence,Thuggery or cult,1,1
+2026-08,Violence,Communal conflict,1,1
+2026-08,Intimidation,Intimidation,3,0
+2026-08,Other,Other,1,0
+2026-09,Violence,Attack on rally,3,0
+2026-09,Violence,Thuggery or cult,6,2
+2026-09,Violence,Communal conflict,3,3
+2026-09,Violence,Attack on candidate,4,2
+2026-09,Intimidation,Intimidation,3,0
+2026-09,Misconduct,Vote buying,1,0
+2026-09,Violence,Kidnapping,1,0
+2026-10,Violence,Attack on rally,9,7
+2026-10,Violence,Thuggery or cult,4,1
+2026-10,Violence,Communal conflict,1,0
+2026-10,Violence,Attack on candidate,3,2
+2026-10,Intimidation,Intimidation,2,0
+2026-10,Misconduct,Vote buying,2,0
+2026-10,Violence,Kidnapping,1,1
+2026-10,Information,Disinformation,2,0
+2026-10,Other,Other,4,1
+2026-11,Violence,Attack on rally,6,5
+2026-11,Violence,Thuggery or cult,4,0
+2026-11,Violence,Communal conflict,5,4
+2026-11,Violence,Attack on candidate,5,3
+2026-11,Intimidation,Intimidation,1,0
+2026-11,Misconduct,Vote buying,6,0
+2026-11,Violence,Kidnapping,2,1
+2026-11,Information,Disinformation,3,0
+2026-11,Other,Other,3,1
+2026-12,Violence,Attack on rally,2,0
+2026-12,Violence,Thuggery or cult,4,0
+2026-12,Violence,Communal conflict,6,4
+2026-12,Violence,Attack on candidate,1,1
+2026-12,Intimidation,Intimidation,1,0
+2026-12,Violence,Kidnapping,1,1
+2026-12,Other,Other,4,2

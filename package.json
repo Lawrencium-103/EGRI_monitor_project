@@ -1,0 +1,52 @@
+{
+  "name": "egri-election-security-dashboard",
+  "private": true,
+  "version": "1.2.1",
+  "type": "module",
+  "description": "EGRI Election Security Dashboard - public, read-only dashboard for verified election-security incidents in Nigeria.",
+  "author": "Lawrence Oladeji (https://github.com/Lawrencium-103)",
+  "license": "UNLICENSED",
+  "homepage": "https://dashboard.egrinstiute.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lawrencium-103/EGRI_monitor_project.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lawrencium-103/EGRI_monitor_project/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "boundaries": "node scripts/fetch-boundaries.mjs",
+    "sample": "node scripts/generate-sample.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "live-check": "node scripts/live-check.mjs"
+  },
+  "dependencies": {
+    "echarts": "^5.6.0",
+    "echarts-wordcloud": "^2.1.0",
+    "papaparse": "^5.4.1",
+    "preact": "^10.25.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.10.5",
+    "@types/papaparse": "^5.3.15",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
+    "mapshaper": "^0.6.113",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}
