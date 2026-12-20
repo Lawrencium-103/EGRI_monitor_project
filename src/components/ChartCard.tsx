@@ -98,8 +98,13 @@ export function ChartCard({
           Data temporarily unavailable
         </div>
       ) : isLoading ? (
-        <div className="card-state" aria-live="polite">
-          Loading…
+        <div className="chart-skeleton" aria-live="polite">
+          <span className="sr-only">Loading chart…</span>
+          <span className="skeleton-bar skeleton-bar-a" aria-hidden="true" />
+          <span className="skeleton-bar skeleton-bar-b" aria-hidden="true" />
+          <span className="skeleton-bar skeleton-bar-c" aria-hidden="true" />
+          <span className="skeleton-bar skeleton-bar-d" aria-hidden="true" />
+          <span className="skeleton-bar skeleton-bar-e" aria-hidden="true" />
         </div>
       ) : isEmpty ? (
         <div className="card-state">{emptyText ?? "No verified incidents in this period"}</div>

@@ -2,8 +2,39 @@ key,value
 status,OK
 run_started_lagos,2026-12-19 16:31
 run_finished_lagos,2026-12-19 16:32
-data_version,2026-12-19.1
+data_version,20261219-1632
 verified_incidents,120
 last_news_collected_lagos,2026-12-19 16:10
 minutes_since_last_news,22
 notes,Sample data only. Synthetic records for development and demonstration.
+schema_version,6.0
+spec_version,v6
+last_ok_data_version,20261219-1632
+checks_passed,12 of 12
+news_feed_stale,no
+allow_drop,no
+incident_series_start,2026-06-29
+headline_window_start,2026-09-21
+headline_data_start,2026-09-21
+history_start,2026-06-29
+timezone,Africa/Lagos (UTC+1)
+source,EGRI Election Security Monitor
+rows_README,3
+rows_Election Data,120
+rows_dim_states,37
+rows_agg_kpis,6
+rows_agg_state,37
+rows_agg_lga,74
+rows_agg_weekly,25
+rows_agg_category_month,42
+rows_agg_zone_category,30
+rows_pub_state_risk_history,35
+rows_pub_bulletins,4
+rows_txt_headlines,651
+rows_txt_terms,43
+rows_txt_themes_weekly,65
+rows_txt_outlet_themes,20
+rows_ref_themes,43
+rows_hist_kpis_daily,174
+rows_hist_state_daily,6438
+rows_DICTIONARY,96

@@ -93,6 +93,25 @@ describe("sample dataset consistency", () => {
     );
     expect(kpis.incidents.value).toBe(deltaViolence.length);
     expect(kpis.official).toBe(false);
+    expect(kpis.sparklines.incidents).toHaveLength(14);
+    expect(kpis.sparklines.deaths.every((value) => value >= 0)).toBe(true);
+  });
+
+  it("returns a 14-day sparkline set for the default unfiltered view", () => {
+    const kpis = computeKpis({
+      incidents: rows("incidents"),
+      stateAgg: rows("stateAgg"),
+      riskHistory: rows("riskHistory"),
+      histKpis: rows("histKpis"),
+      aggKpis: rows("kpis"),
+      filters: DEFAULT_FILTERS,
+      asOf: "2026-12-19",
+    });
+    expect(kpis.sparklines.incidents).toHaveLength(14);
+    expect(kpis.sparklines.deaths).toHaveLength(14);
+    expect(kpis.sparklines.injuries).toHaveLength(14);
+    expect(kpis.sparklines.states).toHaveLength(14);
+    expect(kpis.sparklines.highCritical).toHaveLength(14);
   });
 });
 

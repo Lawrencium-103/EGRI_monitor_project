@@ -1,4 +1,5 @@
 import { RISK_LEVELS } from "../config";
+import type { Row } from "../data/schema";
 import { formatDay } from "../lib/dates";
 import { COUNT_RAMP, number, RISK_COLORS, riskLevel, shortStateName } from "../lib/format";
 import { canonicalStateName } from "../lib/geo";
@@ -18,7 +19,7 @@ export interface StateAggInfo {
   lastIncident: string;
 }
 
-export function stateAggInfo(rows: Record<string, string | number>[]): Map<string, StateAggInfo> {
+export function stateAggInfo(rows: Row[]): Map<string, StateAggInfo> {
   const map = new Map<string, StateAggInfo>();
   for (const row of rows) {
     const state = canonicalStateName(row.state);
@@ -87,6 +88,8 @@ function mapBase(mapName: string) {
         roam: false,
         selectedMode: false,
         nameProperty: "name",
+        aspectScale: 1,
+        zoom: 1.02,
         itemStyle: { borderColor: "#FFFFFF", borderWidth: 0.7, areaColor: "#E9ECF2" },
         emphasis: {
           itemStyle: { areaColor: "rgba(233,196,106,0.55)", borderColor: DEEP_NAVY, borderWidth: 1.3 },
@@ -142,15 +145,6 @@ export function stateMapOption(mapName: string, data: StateMapDatum[]): any {
     ],
   };
 }
-
-const SHORT_RISK: Record<string, string> = {
-  "Not assessed": "Not assessed",
-  Low: "Low",
-  Medium: "Medium",
-  "Medium-High": "Med-High",
-  High: "High",
-  Critical: "Critical",
-};
 
 export function stateDetailTooltip(info: StateAggInfo, periodCount: number, periodDeaths: number, periodLabel: string): string {
   return [
@@ -236,7 +230,7 @@ export function nationalMapData(opts: {
       let value: number;
       if (measure === "risk") {
         fill = RISK_COLORS[info.risk];
-        labelValue = SHORT_RISK[info.risk] ?? info.risk;
+        labelValue = String(info.verifiedTotal);
         labelColor = labelColorForFill(fill);
         value = RISK_LEVELS.indexOf(info.risk);
       } else if (measure === "deaths") {

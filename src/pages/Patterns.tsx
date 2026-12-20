@@ -14,8 +14,7 @@ import {
 import { COUNT_RAMP, oneDecimal, percent } from "../lib/format";
 import { axisLabel, baseTextStyle, categoryAxis, tooltipBase, valueAxis } from "../charts/echarts";
 import { ChartCard } from "../components/ChartCard";
-import { EChart } from "../components/EChart";
-import { PillBars, Ring } from "../components/ui";
+import { PillBars, Ring, ScaleLegend, ScopeBar } from "../components/ui";
 import { firstTabError, sinceLabel } from "./shared";
 import type { PageProps } from "./Overview";
 
@@ -27,8 +26,6 @@ const GROUP_COLORS: Record<string, string> = {
   Other: "#B08A2E",
 };
 
-const RADIAL_COLORS = ["#1F3A76", "#2C4B8C", "#3E5B9C", "#4D69A8", "#8EA3CF", "#B08A2E", "#5B6477"];
-
 function sortedCategoryCounts(rows: Row[]): { label: string; value: number }[] {
   const counts = categoryGroupCounts(rows).map((row) => ({ label: row.category, value: row.count }));
   const other = counts.filter((row) => row.label.toLowerCase() === "other");
@@ -36,63 +33,76 @@ function sortedCategoryCounts(rows: Row[]): { label: string; value: number }[] {
   return [...rest, ...other];
 }
 
-function radialOption(items: { label: string; value: number }[]): any | null {
-  if (items.length === 0) return null;
-  const max = Math.max(1, ...items.map((item) => item.value));
-  const fractions = items.map((item) => item.value / max);
-  const colors = items.map((_, index) => RADIAL_COLORS[index % RADIAL_COLORS.length] as string);
-  return {
-    animation: false,
-    series: [
-      {
-        type: "custom",
-        coordinateSystem: "none",
-        silent: true,
-        data: items.map((item) => item.value),
-        renderItem: (_params: any, api: any) => {
-          const width = api.getWidth();
-          const height = api.getHeight();
-          const cx = width / 2;
-          const cy = height / 2;
-          const outer = Math.min(width, height) * 0.43;
-          const inner = outer * 0.34;
-          const count = items.length;
-          const gap = count > 1 ? (outer - inner) / count : outer - inner;
-          const thickness = Math.max(4, gap * 0.62);
-          const start = Math.PI * 0.75;
-          const totalAngle = Math.PI * 2 * 0.82;
-          const children: any[] = [];
-          items.forEach((_, index) => {
-            const r = outer - index * gap;
-            const r0 = Math.max(inner * 0.35, r - thickness);
-            const frac = fractions[index] ?? 0;
-            const color = colors[index] ?? "#1F3A76";
-            children.push({
-              type: "arc",
-              shape: { cx, cy, r, r0, startAngle: start, endAngle: start + totalAngle, clockwise: true },
-              style: { fill: "#EEF1F6" },
-            });
-            if (frac > 0) {
-              children.push({
-                type: "arc",
-                shape: {
-                  cx,
-                  cy,
-                  r,
-                  r0,
-                  startAngle: start,
-                  endAngle: start + totalAngle * Math.max(0.018, frac),
-                  clockwise: true,
-                },
-                style: { fill: color },
-              });
-            }
-          });
-          return { type: "group", children };
-        },
-      },
-    ],
-  };
+function CategoryDonutChart({ items }: { items: { label: string; value: number }[] }) {
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const size = 220;
+  const center = size / 2;
+  const radius = 78;
+  const circumference = 2 * Math.PI * radius;
+  const gap = items.length > 1 ? 3.5 : 0;
+  let offset = 0;
+  return (
+    <div className="donut-wrap">
+      <div className="donut-graphic">
+        <svg
+          className="donut-svg"
+          viewBox={`0 0 ${size} ${size}`}
+          role="img"
+          aria-label="Donut chart of verified incidents by category group"
+        >
+          <circle cx={center} cy={center} r={radius} fill="none" stroke="#EDF0F5" stroke-width="26" />
+          {items.map((item) => {
+            const share = total > 0 ? Math.max(0, Math.min(1, item.value / total)) : 0;
+            const length = share * circumference;
+            const visible = Math.max(0, length - gap);
+            const color = GROUP_COLORS[item.label] ?? "#1F3A76";
+            const dashOffset = -offset;
+            offset += length;
+            if (visible <= 0) return null;
+            return (
+              <circle
+                key={item.label}
+                cx={center}
+                cy={center}
+                r={radius}
+                fill="none"
+                stroke={color}
+                stroke-width="26"
+                stroke-dasharray={`${visible} ${Math.max(0, circumference - visible)}`}
+                stroke-dashoffset={dashOffset}
+                transform={`rotate(-90 ${center} ${center})`}
+              >
+                <title>{`${item.label}: ${item.value} verified incident${item.value === 1 ? "" : "s"} (${(
+                  share * 100
+                ).toFixed(0)}%)`}</title>
+              </circle>
+            );
+          })}
+        </svg>
+        <div className="donut-center" aria-hidden="true">
+          <span className="donut-total">{total}</span>
+          <span className="donut-total-label">verified</span>
+        </div>
+      </div>
+      <ul className="donut-legend" aria-label="Category groups, verified incidents and share">
+        {items.map((item) => {
+          const share = total > 0 ? (item.value / total) * 100 : 0;
+          return (
+            <li key={item.label}>
+              <span
+                className="legend-dot"
+                style={{ backgroundColor: GROUP_COLORS[item.label] ?? "#1F3A76" }}
+                aria-hidden="true"
+              />
+              <span className="donut-name">{item.label}</span>
+              <span className="donut-count">{item.value}</span>
+              <span className="donut-share">{share.toFixed(0)}%</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 function CategoryMix({ rows, asOf }: { rows: Row[]; asOf: string }) {
@@ -177,7 +187,6 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
   const sinceRows = incidentsForScope(incidents, filters, true, since, asOf);
 
   const cat = sortedCategoryCounts(sinceRows);
-  const radial = radialOption(cat);
   const detailCounts = categoryDetailCounts(sinceRows);
   const radialTable = {
     columns: ["Category group", "Detailed category", "Verified incidents"],
@@ -192,6 +201,10 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
   const hasZoneData = visibleZones.some((row) => row.total > 0);
   const zoneRows = hasZoneData ? visibleZones : [];
   const zoneMax = Math.max(1, ...zoneRows.flatMap((row) => CATEGORY_GROUPS.map((group) => row.values[group])));
+  const zoneColumnTotals = CATEGORY_GROUPS.map((group) =>
+    zoneRows.reduce((sum, row) => sum + row.values[group], 0),
+  );
+  const zoneGrandTotal = zoneRows.reduce((sum, row) => sum + row.total, 0);
 
   const concentrationScope = filterIncidents(incidents, filters, asOf, {
     ignorePeriod: true,
@@ -199,43 +212,29 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
     since,
   });
   const conc = concentration(concentrationScope);
-  const concItems = [
-    {
-      fraction: conc.top5Share,
-      color: "#1F3A76",
-      value: percent(conc.top5Share),
-      label: "of incidents in the top 5 states",
-    },
-    {
-      fraction: conc.violentShare,
-      color: "#B5422E",
-      value: percent(conc.violentShare),
-      label: "violent incidents",
-    },
-    {
-      fraction: Math.min(1, conc.deathsPerIncident),
-      color: "#E9C46A",
-      value: oneDecimal(conc.deathsPerIncident),
-      label: "confirmed deaths per incident",
-    },
-  ];
   const concTable = {
-    columns: ["Measure", "Value"],
+    columns: ["Measure", "Value", "Base"],
     rows: [
-      ["Share in top 5 states", percent(conc.top5Share)],
-      ["Violent incidents share", percent(conc.violentShare)],
-      ["Confirmed deaths per incident", oneDecimal(conc.deathsPerIncident)],
+      ["Share in top 5 states", percent(conc.top5Share), `${conc.total} verified incidents`],
+      ["Violent incidents share", percent(conc.violentShare), `${conc.total} verified incidents`],
+      ["Confirmed deaths per incident", oneDecimal(conc.deathsPerIncident), `${conc.total} verified incidents`],
     ],
   };
 
   const deathCats = deathsByCategoryGroup(sinceRows);
+  const deathTotal = deathCats.reduce((sum, row) => sum + row.deaths, 0);
   const deathItems = deathCats.map((row) => ({ label: row.category, value: row.deaths }));
   const deathTable = {
-    columns: ["Category group", "Detailed category", "Confirmed deaths"],
+    columns: ["Category group", "Detailed category", "Confirmed deaths", "Share of deaths"],
     rows: detailCounts
       .filter((row) => row.deaths > 0)
       .sort((a, b) => b.deaths - a.deaths || a.group.localeCompare(b.group) || a.category.localeCompare(b.category))
-      .map((row) => [row.group, row.category, row.deaths]),
+      .map((row) => [
+        row.group,
+        row.category,
+        row.deaths,
+        deathTotal > 0 ? `${Math.round((row.deaths / deathTotal) * 100)}%` : "0%",
+      ]),
   };
 
   return (
@@ -247,44 +246,37 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
         </div>
       </div>
 
+      <ScopeBar
+        filters={filters}
+        asOf={asOf}
+        count={sinceRows.length}
+        unit="verified incidents since 1 Jul"
+        periodNote="not applied on this page — full window since 1 Jul"
+      />
+
       <div className="patterns-top">
         <ChartCard
-          title="By category"
-          subtitle={`${sinceLabel(since)} · Verified · arc length = incidents`}
+          title="Category composition"
+          subtitle={`${sinceLabel(since)} · Full window · Verified · share of incidents`}
           error={incidentsError}
           table={radialTable}
           emptyText="No verified incidents in this period"
           isEmpty={cat.length === 0}
           className="patterns-radial"
+          footer={
+            sinceRows.length > 0 ? (
+              <p className="card-note">
+                {sinceRows.length} verified incidents · shares rounded to the nearest whole percent.
+              </p>
+            ) : null
+          }
         >
-          {radial ? (
-            <div className="radial-wrap">
-              <EChart
-                option={radial}
-                ariaLabel="Radial bar chart of verified incidents by category since 1 July"
-                className="radial-chart"
-                style={{ height: "300px" }}
-              />
-              <ul className="radial-legend" aria-label="Categories and verified incidents">
-                {cat.map((row, index) => (
-                  <li key={row.label}>
-                    <span
-                      className="legend-dot"
-                      style={{ backgroundColor: RADIAL_COLORS[index % RADIAL_COLORS.length] }}
-                      aria-hidden="true"
-                    />
-                    <span className="radial-label">{row.label}</span>
-                    <span className="radial-value">{row.value}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {cat.length > 0 ? <CategoryDonutChart items={cat} /> : null}
         </ChartCard>
 
         <ChartCard
           title="Category mix by month"
-          subtitle={`${sinceLabel(since)} · Verified`}
+          subtitle={`${sinceLabel(since)} · Full window · Verified`}
           error={incidentsError}
           option={mix.option}
           table={mix.table}
@@ -300,7 +292,7 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
                   {group}
                 </li>
               ))}
-              <li className="legend-note">* to date</li>
+              <li className="legend-note">* month to date</li>
             </ul>
           }
         />
@@ -309,22 +301,33 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
       <div className="patterns-mid">
         <ChartCard
           title="Zone × category"
-          subtitle={`${sinceLabel(since)} · Verified incidents`}
+          subtitle={`${sinceLabel(since)} · Full window · Verified incidents`}
           error={incidentsError}
           table={
             zoneRows.length > 0
               ? {
                   columns: ["Zone", ...CATEGORY_GROUPS, "Total"],
-                  rows: zoneRows.map((row) => [
-                    row.zone,
-                    ...CATEGORY_GROUPS.map((group) => row.values[group]),
-                    row.total,
-                  ]),
+                  rows: [
+                    ...zoneRows.map((row) => [
+                      row.zone,
+                      ...CATEGORY_GROUPS.map((group) => row.values[group]),
+                      row.total,
+                    ]),
+                    ["All zones", ...zoneColumnTotals, zoneGrandTotal],
+                  ],
                 }
               : null
           }
           className="patterns-heat"
           emptyText="No verified incidents in this period"
+          footer={
+            zoneRows.length > 0 ? (
+              <>
+                <ScaleLegend label="Cell shading: verified incidents" max={`0 → ${zoneMax}`} />
+                <p className="card-note">Counts, not rates. Row totals and the all-zones row are shown.</p>
+              </>
+            ) : null
+          }
         >
           {zoneRows.length > 0 ? (
             <div className="table-scroll heat-wrap">
@@ -337,6 +340,9 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
                         {group}
                       </th>
                     ))}
+                    <th scope="col" className="heat-total">
+                      Total
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -352,9 +358,21 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
                           </td>
                         );
                       })}
+                      <td className="heat-total">{row.total}</td>
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">All zones</th>
+                    {zoneColumnTotals.map((total, index) => (
+                      <td key={CATEGORY_GROUPS[index] ?? index} className="heat-foot">
+                        {total}
+                      </td>
+                    ))}
+                    <td className="heat-foot heat-total">{zoneGrandTotal}</td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           ) : null}
@@ -362,43 +380,72 @@ export function PatternsPage({ dataset, filters, asOf }: PageProps) {
 
         <ChartCard
           title="Concentration"
-          subtitle="All verified · since 1 Jul"
+          subtitle={`All verified · since 1 Jul · n = ${conc.total}`}
           error={incidentsError}
           table={concTable}
           emptyText="No verified incidents in this period"
           isEmpty={conc.total === 0}
           className="patterns-conc"
+          footer={
+            conc.total > 0 ? (
+              <p className="card-note">Top 5 states share and violent share use all {conc.total} verified incidents; deaths per incident uses confirmed deaths only.</p>
+            ) : null
+          }
         >
           {conc.total > 0 ? (
             <ul className="conc-list">
-              {concItems.map((item) => (
-                <li key={item.label} className="conc-item">
-                  <Ring
-                    fraction={item.fraction}
-                    size={64}
-                    stroke={6}
-                    color={item.color}
-                    label={`${item.value} ${item.label}`}
-                  >
-                    <span className="conc-value">{item.value}</span>
-                  </Ring>
-                  <span className="conc-label">{item.label}</span>
-                </li>
-              ))}
+              <li className="conc-item">
+                <Ring
+                  fraction={conc.top5Share}
+                  size={64}
+                  stroke={6}
+                  color="#1F3A76"
+                  label={`${percent(conc.top5Share)} of verified incidents in the top 5 states`}
+                >
+                  <span className="conc-value">{percent(conc.top5Share)}</span>
+                </Ring>
+                <span className="conc-label">of incidents in the top 5 states</span>
+              </li>
+              <li className="conc-item">
+                <Ring
+                  fraction={conc.violentShare}
+                  size={64}
+                  stroke={6}
+                  color="#B5422E"
+                  label={`${percent(conc.violentShare)} of verified incidents are violent`}
+                >
+                  <span className="conc-value">{percent(conc.violentShare)}</span>
+                </Ring>
+                <span className="conc-label">violent incidents</span>
+              </li>
+              <li className="conc-item">
+                <div className="conc-stat" aria-label={`${oneDecimal(conc.deathsPerIncident)} confirmed deaths per verified incident`}>
+                  {oneDecimal(conc.deathsPerIncident)}
+                </div>
+                <span className="conc-label">confirmed deaths per incident (count, not a share)</span>
+              </li>
             </ul>
           ) : null}
         </ChartCard>
 
         <ChartCard
-          title="Deaths by category"
-          subtitle={`${sinceLabel(since)} · Confirmed`}
+          title="Deaths by category group"
+          subtitle={`${sinceLabel(since)} · Full window · Confirmed`}
           error={incidentsError}
           table={deathTable}
           emptyText="No confirmed deaths recorded in this period"
           isEmpty={deathItems.length === 0}
           className="patterns-deaths"
+          footer={
+            deathItems.length > 0 ? (
+              <p className="card-note">
+                {deathTotal} confirmed deaths across {deathCats.length} categor{deathCats.length === 1 ? "y" : "ies"} ·
+                confirmed figures only.
+              </p>
+            ) : null
+          }
         >
-          {deathItems.length > 0 ? <PillBars items={deathItems} unit="deaths" /> : null}
+          {deathItems.length > 0 ? <PillBars items={deathItems} unit="deaths" total={deathTotal} /> : null}
         </ChartCard>
       </div>
     </>

@@ -1,121 +1,121 @@
 incident_id,date_lagos,week_start,month,time_known,state,zone,lga,category,category_group,status,confirmed_deaths,confirmed_injuries,data_version
-EGRI-260703-KAD-T001,2026-07-03,2026-06-29,2026-07,No,Kaduna,North-West,Sabon Gari,Thuggery or cult,Violence,Corroborated,1,0,2026-12-19.1
-EGRI-260712-TAR-T002,2026-07-12,2026-07-06,2026-07,No,Taraba,North-East,Not recorded,Other,Other,Corroborated,0,0,2026-12-19.1
-EGRI-260713-NIG-T004,2026-07-13,2026-07-13,2026-07,Yes,Niger,North-Central,,Intimidation,Intimidation,Confirmed,0,1,2026-12-19.1
-EGRI-260717-KOG-T003,2026-07-17,2026-07-13,2026-07,Yes,Kogi,North-Central,Kabba/Bunu,Attack on rally,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-260720-SOK-T006,2026-07-20,2026-07-20,2026-07,Yes,Sokoto,North-West,Sokoto South,Communal conflict,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-260724-SOK-T005,2026-07-24,2026-07-20,2026-07,Yes,Sokoto,North-West,Gwadabawa,Attack on rally,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-260728-KOG-T007,2026-07-28,2026-07-27,2026-07,No,Kogi,North-Central,,Other,Other,Confirmed,0,1,2026-12-19.1
-EGRI-260807-BEN-T008,2026-08-07,2026-08-03,2026-08,Yes,Benue,North-Central,Otukpo,Thuggery or cult,Violence,Resolved,1,1,2026-12-19.1
-EGRI-260808-KAT-T009,2026-08-08,2026-08-03,2026-08,No,Katsina,North-West,,Attack on rally,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-260810-ZAM-T010,2026-08-10,2026-08-10,2026-08,Yes,Zamfara,North-West,Zurmi,Attack on rally,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-260810-EBO-T011,2026-08-10,2026-08-10,2026-08,Yes,Ebonyi,South-East,,Attack on rally,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-260817-BAU-T013,2026-08-17,2026-08-17,2026-08,Yes,Bauchi,North-East,,Intimidation,Intimidation,Confirmed,0,0,2026-12-19.1
-EGRI-260820-SOK-T014,2026-08-20,2026-08-17,2026-08,Yes,Sokoto,North-West,Wamakko,Intimidation,Intimidation,Resolved,0,1,2026-12-19.1
-EGRI-260823-ABY-T012,2026-08-23,2026-08-17,2026-08,Yes,Abia,South-East,Ohafia,Communal conflict,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-260823-KAT-T015,2026-08-23,2026-08-17,2026-08,Yes,Katsina,North-West,Dutsin-Ma,Intimidation,Intimidation,Confirmed,0,1,2026-12-19.1
-EGRI-260825-BEN-T017,2026-08-25,2026-08-24,2026-08,Yes,Benue,North-Central,,Other,Other,Corroborated,0,0,2026-12-19.1
-EGRI-260826-NAS-T016,2026-08-26,2026-08-24,2026-08,Yes,Nasarawa,North-Central,Not recorded,Attack on rally,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-260904-DEL-T020,2026-09-04,2026-08-31,2026-09,Yes,Delta,South-South,Isoko South,Kidnapping,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-260905-ZAM-T019,2026-09-05,2026-08-31,2026-09,Yes,Zamfara,North-West,Tsafe,Thuggery or cult,Violence,Corroborated,1,1,2026-12-19.1
-EGRI-260906-CRS-T018,2026-09-06,2026-08-31,2026-09,Yes,Cross River,South-South,Ogoja,Thuggery or cult,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-260911-BAU-T022,2026-09-11,2026-09-07,2026-09,Yes,Bauchi,North-East,Ningi,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-260911-ABY-T023,2026-09-11,2026-09-07,2026-09,Yes,Abia,South-East,Isuikwuato,Attack on candidate,Violence,Resolved,1,1,2026-12-19.1
-EGRI-260912-ZAM-T024,2026-09-12,2026-09-07,2026-09,Yes,Zamfara,North-West,,Thuggery or cult,Violence,Confirmed,0,0,2026-12-19.1
-EGRI-260913-BOR-T021,2026-09-13,2026-09-07,2026-09,No,Borno,North-East,Bama,Communal conflict,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-260915-BOR-T025,2026-09-15,2026-09-14,2026-09,No,Borno,North-East,Jere,Attack on rally,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-260915-ADM-T027,2026-09-15,2026-09-14,2026-09,Yes,Adamawa,North-East,Mubi North,Vote buying,Misconduct,Corroborated,0,0,2026-12-19.1
-EGRI-260916-ENU-T028,2026-09-16,2026-09-14,2026-09,Yes,Enugu,South-East,Enugu North,Thuggery or cult,Violence,Corroborated,1,1,2026-12-19.1
-EGRI-260919-KAD-T026,2026-09-19,2026-09-14,2026-09,Yes,Kaduna,North-West,,Intimidation,Intimidation,Corroborated,0,1,2026-12-19.1
-EGRI-260923-DEL-T032,2026-09-23,2026-09-21,2026-09,Yes,Delta,South-South,,Communal conflict,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-260924-PLA-T033,2026-09-24,2026-09-21,2026-09,No,Plateau,North-Central,Barkin Ladi,Attack on rally,Violence,Corroborated,0,2,2026-12-19.1
-EGRI-260924-KAD-T034,2026-09-24,2026-09-21,2026-09,No,Kaduna,North-West,Zaria,Attack on candidate,Violence,Corroborated,1,1,2026-12-19.1
-EGRI-260925-DEL-T029,2026-09-25,2026-09-21,2026-09,No,Delta,South-South,Not recorded,Attack on rally,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-260925-PLA-T030,2026-09-25,2026-09-21,2026-09,Yes,Plateau,North-Central,Riyom,Attack on candidate,Violence,Corroborated,0,2,2026-12-19.1
-EGRI-260927-CRS-T031,2026-09-27,2026-09-21,2026-09,No,Cross River,South-South,Ogoja,Intimidation,Intimidation,Corroborated,0,0,2026-12-19.1
-EGRI-260929-NIG-T035,2026-09-29,2026-09-28,2026-09,Yes,Niger,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-260930-ENU-T036,2026-09-30,2026-09-28,2026-09,Yes,Enugu,South-East,Nkanu West,Attack on candidate,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-260930-ENU-T037,2026-09-30,2026-09-28,2026-09,Yes,Enugu,South-East,Enugu North,Intimidation,Intimidation,Corroborated,0,1,2026-12-19.1
-EGRI-260930-DEL-T038,2026-09-30,2026-09-28,2026-09,Yes,Delta,South-South,,Communal conflict,Violence,Corroborated,1,1,2026-12-19.1
-EGRI-261002-BEN-T039,2026-10-02,2026-09-28,2026-10,Yes,Benue,North-Central,,Intimidation,Intimidation,Resolved,0,1,2026-12-19.1
-EGRI-261005-BEN-T041,2026-10-05,2026-10-05,2026-10,Yes,Benue,North-Central,,Attack on rally,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261007-BAU-T045,2026-10-07,2026-10-05,2026-10,Yes,Bauchi,North-East,Katagum,Attack on rally,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-261008-PLA-T040,2026-10-08,2026-10-05,2026-10,Yes,Plateau,North-Central,Jos North,Vote buying,Misconduct,Resolved,0,0,2026-12-19.1
-EGRI-261009-BEN-T042,2026-10-09,2026-10-05,2026-10,Yes,Benue,North-Central,Gboko,Attack on candidate,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261009-DEL-T043,2026-10-09,2026-10-05,2026-10,Yes,Delta,South-South,,Thuggery or cult,Violence,Confirmed,1,0,2026-12-19.1
-EGRI-261009-EBO-T044,2026-10-09,2026-10-05,2026-10,Yes,Ebonyi,South-East,,Intimidation,Intimidation,Corroborated,0,0,2026-12-19.1
-EGRI-261012-ADM-T051,2026-10-12,2026-10-12,2026-10,Yes,Adamawa,North-East,Yola North,Thuggery or cult,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-261013-CRS-T048,2026-10-13,2026-10-12,2026-10,Yes,Cross River,South-South,Calabar South,Attack on rally,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261014-BOR-T047,2026-10-14,2026-10-12,2026-10,Yes,Borno,North-East,,Attack on rally,Violence,Resolved,1,1,2026-12-19.1
-EGRI-261014-SOK-T049,2026-10-14,2026-10-12,2026-10,Yes,Sokoto,North-West,Gwadabawa,Attack on rally,Violence,Corroborated,0,2,2026-12-19.1
-EGRI-261016-DEL-T050,2026-10-16,2026-10-12,2026-10,Yes,Delta,South-South,,Vote buying,Misconduct,Corroborated,0,1,2026-12-19.1
-EGRI-261017-BEN-T052,2026-10-17,2026-10-12,2026-10,Yes,Benue,North-Central,Not recorded,Disinformation,Information,Corroborated,0,0,2026-12-19.1
-EGRI-261017-ZAM-T053,2026-10-17,2026-10-12,2026-10,Yes,Zamfara,North-West,Zurmi,Attack on rally,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-261018-ADM-T046,2026-10-18,2026-10-12,2026-10,Yes,Adamawa,North-East,,Attack on rally,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-261020-DEL-T057,2026-10-20,2026-10-19,2026-10,Yes,Delta,South-South,Aniocha North,Attack on candidate,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-261021-BOR-T055,2026-10-21,2026-10-19,2026-10,Yes,Borno,North-East,Konduga,Other,Other,Confirmed,0,0,2026-12-19.1
-EGRI-261023-DEL-T058,2026-10-23,2026-10-19,2026-10,Yes,Delta,South-South,,Attack on rally,Violence,Resolved,1,1,2026-12-19.1
-EGRI-261023-DEL-T059,2026-10-23,2026-10-19,2026-10,Yes,Delta,South-South,Warri South-West,Other,Other,Corroborated,0,1,2026-12-19.1
-EGRI-261024-ZAM-T056,2026-10-24,2026-10-19,2026-10,Yes,Zamfara,North-West,Not recorded,Communal conflict,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-261024-PLA-T060,2026-10-24,2026-10-19,2026-10,Yes,Plateau,North-Central,Riyom,Other,Other,Corroborated,0,0,2026-12-19.1
-EGRI-261025-KAN-T054,2026-10-25,2026-10-19,2026-10,Yes,Kano,North-West,Nassarawa,Attack on candidate,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261025-BEN-T061,2026-10-25,2026-10-19,2026-10,Yes,Benue,North-Central,Not recorded,Other,Other,Confirmed,1,0,2026-12-19.1
-EGRI-261027-NAS-T068,2026-10-27,2026-10-26,2026-10,Yes,Nasarawa,North-Central,,Kidnapping,Violence,Corroborated,1,0,2026-12-19.1
-EGRI-261028-RIV-T067,2026-10-28,2026-10-26,2026-10,Yes,Rivers,South-South,Eleme,Thuggery or cult,Violence,Corroborated,0,0,2026-12-19.1
-EGRI-261029-KAT-T062,2026-10-29,2026-10-26,2026-10,Yes,Katsina,North-West,Daura,Thuggery or cult,Violence,Resolved,0,1,2026-12-19.1
-EGRI-261029-ZAM-T065,2026-10-29,2026-10-26,2026-10,Yes,Zamfara,North-West,,Attack on rally,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261030-KAN-T063,2026-10-30,2026-10-26,2026-10,Yes,Kano,North-West,Nassarawa,Disinformation,Information,Resolved,0,0,2026-12-19.1
-EGRI-261101-RIV-T064,2026-11-01,2026-10-26,2026-11,Yes,Rivers,South-South,,Attack on rally,Violence,Confirmed,1,0,2026-12-19.1
-EGRI-261101-DEL-T066,2026-11-01,2026-10-26,2026-11,Yes,Delta,South-South,,Attack on rally,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-261102-ZAM-T076,2026-11-02,2026-11-02,2026-11,No,Zamfara,North-West,Tsafe,Other,Other,Resolved,1,0,2026-12-19.1
-EGRI-261103-DEL-T075,2026-11-03,2026-11-02,2026-11,No,Delta,South-South,Ika South,Vote buying,Misconduct,Resolved,0,0,2026-12-19.1
-EGRI-261104-KAT-T073,2026-11-04,2026-11-02,2026-11,Yes,Katsina,North-West,Daura,Communal conflict,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261105-PLA-T072,2026-11-05,2026-11-02,2026-11,No,Plateau,North-Central,Barkin Ladi,Vote buying,Misconduct,Resolved,0,0,2026-12-19.1
-EGRI-261107-KAN-T069,2026-11-07,2026-11-02,2026-11,Yes,Kano,North-West,Kano Municipal,Thuggery or cult,Violence,Resolved,0,1,2026-12-19.1
-EGRI-261107-DEL-T071,2026-11-07,2026-11-02,2026-11,Yes,Delta,South-South,Isoko North,Attack on rally,Violence,Resolved,0,1,2026-12-19.1
-EGRI-261108-KAD-T070,2026-11-08,2026-11-02,2026-11,Yes,Kaduna,North-West,Chikun,Vote buying,Misconduct,Corroborated,0,0,2026-12-19.1
-EGRI-261108-PLA-T074,2026-11-08,2026-11-02,2026-11,Yes,Plateau,North-Central,,Attack on candidate,Violence,Resolved,1,2,2026-12-19.1
-EGRI-261110-KOG-T078,2026-11-10,2026-11-09,2026-11,Yes,Kogi,North-Central,Ankpa,Vote buying,Misconduct,Corroborated,0,0,2026-12-19.1
-EGRI-261110-NIG-T079,2026-11-10,2026-11-09,2026-11,No,Niger,North-Central,Chanchaga,Kidnapping,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261111-PLA-T077,2026-11-11,2026-11-09,2026-11,Yes,Plateau,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261112-KAT-T081,2026-11-12,2026-11-09,2026-11,Yes,Katsina,North-West,,Attack on rally,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261114-KAD-T080,2026-11-14,2026-11-09,2026-11,Yes,Kaduna,North-West,Kaduna South,Attack on candidate,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261114-TAR-T082,2026-11-14,2026-11-09,2026-11,Yes,Taraba,North-East,Wukari,Communal conflict,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261114-PLA-T084,2026-11-14,2026-11-09,2026-11,Yes,Plateau,North-Central,Mangu,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261115-SOK-T083,2026-11-15,2026-11-09,2026-11,Yes,Sokoto,North-West,Sokoto South,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261116-ZAM-T092,2026-11-16,2026-11-16,2026-11,Yes,Zamfara,North-West,Zurmi,Attack on candidate,Violence,Corroborated,0,1,2026-12-19.1
-EGRI-261118-KAD-T093,2026-11-18,2026-11-16,2026-11,Yes,Kaduna,North-West,Zaria,Disinformation,Information,Resolved,0,0,2026-12-19.1
-EGRI-261119-DEL-T088,2026-11-19,2026-11-16,2026-11,Yes,Delta,South-South,Ughelli South,Other,Other,Corroborated,0,0,2026-12-19.1
-EGRI-261119-RIV-T089,2026-11-19,2026-11-16,2026-11,Yes,Rivers,South-South,Ikwerre,Communal conflict,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-261121-BEN-T087,2026-11-21,2026-11-16,2026-11,Yes,Benue,North-Central,Guma,Vote buying,Misconduct,Confirmed,0,1,2026-12-19.1
-EGRI-261121-KAD-T091,2026-11-21,2026-11-16,2026-11,Yes,Kaduna,North-West,Chikun,Other,Other,Confirmed,0,0,2026-12-19.1
-EGRI-261122-DEL-T085,2026-11-22,2026-11-16,2026-11,Yes,Delta,South-South,Not recorded,Attack on candidate,Violence,Corroborated,1,1,2026-12-19.1
-EGRI-261122-BOR-T086,2026-11-22,2026-11-16,2026-11,Yes,Borno,North-East,Jere,Disinformation,Information,Resolved,0,1,2026-12-19.1
-EGRI-261122-KAT-T090,2026-11-22,2026-11-16,2026-11,Yes,Katsina,North-West,Daura,Intimidation,Intimidation,Confirmed,0,1,2026-12-19.1
-EGRI-261123-ABY-T095,2026-11-23,2026-11-23,2026-11,No,Abia,South-East,,Disinformation,Information,Confirmed,0,0,2026-12-19.1
-EGRI-261126-ZAM-T094,2026-11-26,2026-11-23,2026-11,Yes,Zamfara,North-West,,Attack on candidate,Violence,Resolved,1,1,2026-12-19.1
-EGRI-261126-BEN-T098,2026-11-26,2026-11-23,2026-11,No,Benue,North-Central,Otukpo,Vote buying,Misconduct,Confirmed,0,0,2026-12-19.1
-EGRI-261126-BEN-T100,2026-11-26,2026-11-23,2026-11,Yes,Benue,North-Central,Guma,Communal conflict,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261127-NAS-T097,2026-11-27,2026-11-23,2026-11,No,Nasarawa,North-Central,Nasarawa,Kidnapping,Violence,Confirmed,0,2,2026-12-19.1
-EGRI-261128-EBO-T099,2026-11-28,2026-11-23,2026-11,No,Ebonyi,South-East,,Communal conflict,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261129-KAN-T096,2026-11-29,2026-11-23,2026-11,No,Kano,North-West,Kano Municipal,Attack on rally,Violence,Resolved,1,1,2026-12-19.1
-EGRI-261130-KAN-T106,2026-11-30,2026-11-30,2026-11,Yes,Kano,North-West,Dala,Attack on rally,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261201-DEL-T101,2026-12-01,2026-11-30,2026-12,No,Delta,South-South,Ndokwa West,Attack on rally,Violence,Corroborated,0,2,2026-12-19.1
-EGRI-261201-SOK-T103,2026-12-01,2026-11-30,2026-12,Yes,Sokoto,North-West,Wamakko,Thuggery or cult,Violence,Resolved,0,1,2026-12-19.1
-EGRI-261201-PLA-T104,2026-12-01,2026-11-30,2026-12,No,Plateau,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261201-NAS-T107,2026-12-01,2026-11-30,2026-12,Yes,Nasarawa,North-Central,Lafia,Communal conflict,Violence,Corroborated,1,2,2026-12-19.1
-EGRI-261201-DEL-T108,2026-12-01,2026-11-30,2026-12,Yes,Delta,South-South,,Communal conflict,Violence,Confirmed,0,5,2026-12-19.1
-EGRI-261203-KAN-T102,2026-12-03,2026-11-30,2026-12,Yes,Kano,North-West,,Intimidation,Intimidation,Confirmed,0,1,2026-12-19.1
-EGRI-261206-RIV-T105,2026-12-06,2026-11-30,2026-12,Yes,Rivers,South-South,Obio/Akpor,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261207-KAD-T112,2026-12-07,2026-12-07,2026-12,Yes,Kaduna,North-West,Chikun,Communal conflict,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261208-ZAM-T111,2026-12-08,2026-12-07,2026-12,Yes,Zamfara,North-West,Gusau,Other,Other,Resolved,1,0,2026-12-19.1
-EGRI-261209-SOK-T113,2026-12-09,2026-12-07,2026-12,Yes,Sokoto,North-West,,Thuggery or cult,Violence,Confirmed,0,1,2026-12-19.1
-EGRI-261211-BOR-T110,2026-12-11,2026-12-07,2026-12,Yes,Borno,North-East,Jere,Communal conflict,Violence,Resolved,0,1,2026-12-19.1
-EGRI-261211-BOR-T115,2026-12-11,2026-12-07,2026-12,Yes,Borno,North-East,Maiduguri,Attack on candidate,Violence,Confirmed,1,2,2026-12-19.1
-EGRI-261212-DEL-T109,2026-12-12,2026-12-07,2026-12,No,Delta,South-South,Warri North,Other,Other,Confirmed,1,0,2026-12-19.1
-EGRI-261213-PLA-T114,2026-12-13,2026-12-07,2026-12,Yes,Plateau,North-Central,Not recorded,Communal conflict,Violence,Confirmed,1,1,2026-12-19.1
-EGRI-261214-PLA-T119,2026-12-14,2026-12-14,2026-12,No,Plateau,North-Central,Jos South,Other,Other,Confirmed,0,1,2026-12-19.1
-EGRI-261214-BAU-T120,2026-12-14,2026-12-14,2026-12,Yes,Bauchi,North-East,Ningi,Other,Other,Corroborated,0,0,2026-12-19.1
-EGRI-261216-ENU-T117,2026-12-16,2026-12-14,2026-12,No,Enugu,South-East,,Communal conflict,Violence,Resolved,1,2,2026-12-19.1
-EGRI-261217-TAR-T116,2026-12-17,2026-12-14,2026-12,Yes,Taraba,North-East,Gassol,Kidnapping,Violence,Resolved,1,2,2026-12-19.1
-EGRI-261219-KAD-T118,2026-12-19,2026-12-14,2026-12,Yes,Kaduna,North-West,Not recorded,Attack on rally,Violence,Corroborated,0,1,2026-12-19.1
+EGRI-260703-KAD-T001,2026-07-03,2026-06-29,2026-07,no,Kaduna,North-West,Sabon Gari,Thuggery or cult,Violence,Corroborated,1,0,20261219-1632
+EGRI-260712-TAR-T002,2026-07-12,2026-07-06,2026-07,no,Taraba,North-East,Not recorded,Other,Other,Corroborated,0,0,20261219-1632
+EGRI-260713-NIG-T004,2026-07-13,2026-07-13,2026-07,yes,Niger,North-Central,,Intimidation,Intimidation,Confirmed,0,1,20261219-1632
+EGRI-260717-KOG-T003,2026-07-17,2026-07-13,2026-07,yes,Kogi,North-Central,Kabba/Bunu,Attack on rally,Violence,Confirmed,0,1,20261219-1632
+EGRI-260720-SOK-T006,2026-07-20,2026-07-20,2026-07,yes,Sokoto,North-West,Sokoto South,Communal conflict,Violence,Confirmed,1,2,20261219-1632
+EGRI-260724-SOK-T005,2026-07-24,2026-07-20,2026-07,yes,Sokoto,North-West,Gwadabawa,Attack on rally,Violence,Confirmed,0,2,20261219-1632
+EGRI-260728-KOG-T007,2026-07-28,2026-07-27,2026-07,no,Kogi,North-Central,,Other,Other,Confirmed,0,1,20261219-1632
+EGRI-260807-BEN-T008,2026-08-07,2026-08-03,2026-08,yes,Benue,North-Central,Otukpo,Thuggery or cult,Violence,Resolved,1,1,20261219-1632
+EGRI-260808-KAT-T009,2026-08-08,2026-08-03,2026-08,no,Katsina,North-West,,Attack on rally,Violence,Corroborated,0,1,20261219-1632
+EGRI-260810-ZAM-T010,2026-08-10,2026-08-10,2026-08,yes,Zamfara,North-West,Zurmi,Attack on rally,Violence,Corroborated,0,1,20261219-1632
+EGRI-260810-EBO-T011,2026-08-10,2026-08-10,2026-08,yes,Ebonyi,South-East,,Attack on rally,Violence,Confirmed,1,1,20261219-1632
+EGRI-260817-BAU-T013,2026-08-17,2026-08-17,2026-08,yes,Bauchi,North-East,,Intimidation,Intimidation,Confirmed,0,0,20261219-1632
+EGRI-260820-SOK-T014,2026-08-20,2026-08-17,2026-08,yes,Sokoto,North-West,Wamakko,Intimidation,Intimidation,Resolved,0,1,20261219-1632
+EGRI-260823-ABY-T012,2026-08-23,2026-08-17,2026-08,yes,Abia,South-East,Ohafia,Communal conflict,Violence,Confirmed,1,1,20261219-1632
+EGRI-260823-KAT-T015,2026-08-23,2026-08-17,2026-08,yes,Katsina,North-West,Dutsin-Ma,Intimidation,Intimidation,Confirmed,0,1,20261219-1632
+EGRI-260825-BEN-T017,2026-08-25,2026-08-24,2026-08,yes,Benue,North-Central,,Other,Other,Corroborated,0,0,20261219-1632
+EGRI-260826-NAS-T016,2026-08-26,2026-08-24,2026-08,yes,Nasarawa,North-Central,Not recorded,Attack on rally,Violence,Confirmed,1,1,20261219-1632
+EGRI-260904-DEL-T020,2026-09-04,2026-08-31,2026-09,yes,Delta,South-South,Isoko South,Kidnapping,Violence,Corroborated,0,1,20261219-1632
+EGRI-260905-ZAM-T019,2026-09-05,2026-08-31,2026-09,yes,Zamfara,North-West,Tsafe,Thuggery or cult,Violence,Corroborated,1,1,20261219-1632
+EGRI-260906-CRS-T018,2026-09-06,2026-08-31,2026-09,yes,Cross River,South-South,Ogoja,Thuggery or cult,Violence,Corroborated,0,1,20261219-1632
+EGRI-260911-BAU-T022,2026-09-11,2026-09-07,2026-09,yes,Bauchi,North-East,Ningi,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-260911-ABY-T023,2026-09-11,2026-09-07,2026-09,yes,Abia,South-East,Isuikwuato,Attack on candidate,Violence,Resolved,1,1,20261219-1632
+EGRI-260912-ZAM-T024,2026-09-12,2026-09-07,2026-09,yes,Zamfara,North-West,,Thuggery or cult,Violence,Confirmed,0,0,20261219-1632
+EGRI-260913-BOR-T021,2026-09-13,2026-09-07,2026-09,no,Borno,North-East,Bama,Communal conflict,Violence,Corroborated,1,2,20261219-1632
+EGRI-260915-BOR-T025,2026-09-15,2026-09-14,2026-09,no,Borno,North-East,Jere,Attack on rally,Violence,Confirmed,0,2,20261219-1632
+EGRI-260915-ADM-T027,2026-09-15,2026-09-14,2026-09,yes,Adamawa,North-East,Mubi North,Vote buying,Misconduct,Corroborated,0,0,20261219-1632
+EGRI-260916-ENU-T028,2026-09-16,2026-09-14,2026-09,yes,Enugu,South-East,Enugu North,Thuggery or cult,Violence,Corroborated,1,1,20261219-1632
+EGRI-260919-KAD-T026,2026-09-19,2026-09-14,2026-09,yes,Kaduna,North-West,,Intimidation,Intimidation,Corroborated,0,1,20261219-1632
+EGRI-260923-DEL-T032,2026-09-23,2026-09-21,2026-09,yes,Delta,South-South,,Communal conflict,Violence,Corroborated,1,2,20261219-1632
+EGRI-260924-PLA-T033,2026-09-24,2026-09-21,2026-09,no,Plateau,North-Central,Barkin Ladi,Attack on rally,Violence,Corroborated,0,2,20261219-1632
+EGRI-260924-KAD-T034,2026-09-24,2026-09-21,2026-09,no,Kaduna,North-West,Zaria,Attack on candidate,Violence,Corroborated,1,1,20261219-1632
+EGRI-260925-DEL-T029,2026-09-25,2026-09-21,2026-09,no,Delta,South-South,Not recorded,Attack on rally,Violence,Confirmed,0,2,20261219-1632
+EGRI-260925-PLA-T030,2026-09-25,2026-09-21,2026-09,yes,Plateau,North-Central,Riyom,Attack on candidate,Violence,Corroborated,0,2,20261219-1632
+EGRI-260927-CRS-T031,2026-09-27,2026-09-21,2026-09,no,Cross River,South-South,Ogoja,Intimidation,Intimidation,Corroborated,0,0,20261219-1632
+EGRI-260929-NIG-T035,2026-09-29,2026-09-28,2026-09,yes,Niger,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-260930-ENU-T036,2026-09-30,2026-09-28,2026-09,yes,Enugu,South-East,Nkanu West,Attack on candidate,Violence,Corroborated,0,1,20261219-1632
+EGRI-260930-ENU-T037,2026-09-30,2026-09-28,2026-09,yes,Enugu,South-East,Enugu North,Intimidation,Intimidation,Corroborated,0,1,20261219-1632
+EGRI-260930-DEL-T038,2026-09-30,2026-09-28,2026-09,yes,Delta,South-South,,Communal conflict,Violence,Corroborated,1,1,20261219-1632
+EGRI-261002-BEN-T039,2026-10-02,2026-09-28,2026-10,yes,Benue,North-Central,,Intimidation,Intimidation,Resolved,0,1,20261219-1632
+EGRI-261005-BEN-T041,2026-10-05,2026-10-05,2026-10,yes,Benue,North-Central,,Attack on rally,Violence,Confirmed,1,2,20261219-1632
+EGRI-261007-BAU-T045,2026-10-07,2026-10-05,2026-10,yes,Bauchi,North-East,Katagum,Attack on rally,Violence,Confirmed,0,2,20261219-1632
+EGRI-261008-PLA-T040,2026-10-08,2026-10-05,2026-10,yes,Plateau,North-Central,Jos North,Vote buying,Misconduct,Resolved,0,0,20261219-1632
+EGRI-261009-BEN-T042,2026-10-09,2026-10-05,2026-10,yes,Benue,North-Central,Gboko,Attack on candidate,Violence,Confirmed,1,1,20261219-1632
+EGRI-261009-DEL-T043,2026-10-09,2026-10-05,2026-10,yes,Delta,South-South,,Thuggery or cult,Violence,Confirmed,1,0,20261219-1632
+EGRI-261009-EBO-T044,2026-10-09,2026-10-05,2026-10,yes,Ebonyi,South-East,,Intimidation,Intimidation,Corroborated,0,0,20261219-1632
+EGRI-261012-ADM-T051,2026-10-12,2026-10-12,2026-10,yes,Adamawa,North-East,Yola North,Thuggery or cult,Violence,Corroborated,0,1,20261219-1632
+EGRI-261013-CRS-T048,2026-10-13,2026-10-12,2026-10,yes,Cross River,South-South,Calabar South,Attack on rally,Violence,Confirmed,1,2,20261219-1632
+EGRI-261014-BOR-T047,2026-10-14,2026-10-12,2026-10,yes,Borno,North-East,,Attack on rally,Violence,Resolved,1,1,20261219-1632
+EGRI-261014-SOK-T049,2026-10-14,2026-10-12,2026-10,yes,Sokoto,North-West,Gwadabawa,Attack on rally,Violence,Corroborated,0,2,20261219-1632
+EGRI-261016-DEL-T050,2026-10-16,2026-10-12,2026-10,yes,Delta,South-South,,Vote buying,Misconduct,Corroborated,0,1,20261219-1632
+EGRI-261017-BEN-T052,2026-10-17,2026-10-12,2026-10,yes,Benue,North-Central,Not recorded,Disinformation,Information,Corroborated,0,0,20261219-1632
+EGRI-261017-ZAM-T053,2026-10-17,2026-10-12,2026-10,yes,Zamfara,North-West,Zurmi,Attack on rally,Violence,Corroborated,1,2,20261219-1632
+EGRI-261018-ADM-T046,2026-10-18,2026-10-12,2026-10,yes,Adamawa,North-East,,Attack on rally,Violence,Corroborated,1,2,20261219-1632
+EGRI-261020-DEL-T057,2026-10-20,2026-10-19,2026-10,yes,Delta,South-South,Aniocha North,Attack on candidate,Violence,Confirmed,0,2,20261219-1632
+EGRI-261021-BOR-T055,2026-10-21,2026-10-19,2026-10,yes,Borno,North-East,Konduga,Other,Other,Confirmed,0,0,20261219-1632
+EGRI-261023-DEL-T058,2026-10-23,2026-10-19,2026-10,yes,Delta,South-South,,Attack on rally,Violence,Resolved,1,1,20261219-1632
+EGRI-261023-DEL-T059,2026-10-23,2026-10-19,2026-10,yes,Delta,South-South,Warri South-West,Other,Other,Corroborated,0,1,20261219-1632
+EGRI-261024-ZAM-T056,2026-10-24,2026-10-19,2026-10,yes,Zamfara,North-West,Not recorded,Communal conflict,Violence,Confirmed,0,2,20261219-1632
+EGRI-261024-PLA-T060,2026-10-24,2026-10-19,2026-10,yes,Plateau,North-Central,Riyom,Other,Other,Corroborated,0,0,20261219-1632
+EGRI-261025-KAN-T054,2026-10-25,2026-10-19,2026-10,yes,Kano,North-West,Nassarawa,Attack on candidate,Violence,Confirmed,1,2,20261219-1632
+EGRI-261025-BEN-T061,2026-10-25,2026-10-19,2026-10,yes,Benue,North-Central,Not recorded,Other,Other,Confirmed,1,0,20261219-1632
+EGRI-261027-NAS-T068,2026-10-27,2026-10-26,2026-10,yes,Nasarawa,North-Central,,Kidnapping,Violence,Corroborated,1,0,20261219-1632
+EGRI-261028-RIV-T067,2026-10-28,2026-10-26,2026-10,yes,Rivers,South-South,Eleme,Thuggery or cult,Violence,Corroborated,0,0,20261219-1632
+EGRI-261029-KAT-T062,2026-10-29,2026-10-26,2026-10,yes,Katsina,North-West,Daura,Thuggery or cult,Violence,Resolved,0,1,20261219-1632
+EGRI-261029-ZAM-T065,2026-10-29,2026-10-26,2026-10,yes,Zamfara,North-West,,Attack on rally,Violence,Confirmed,1,1,20261219-1632
+EGRI-261030-KAN-T063,2026-10-30,2026-10-26,2026-10,yes,Kano,North-West,Nassarawa,Disinformation,Information,Resolved,0,0,20261219-1632
+EGRI-261101-RIV-T064,2026-11-01,2026-10-26,2026-11,yes,Rivers,South-South,,Attack on rally,Violence,Confirmed,1,0,20261219-1632
+EGRI-261101-DEL-T066,2026-11-01,2026-10-26,2026-11,yes,Delta,South-South,,Attack on rally,Violence,Corroborated,1,2,20261219-1632
+EGRI-261102-ZAM-T076,2026-11-02,2026-11-02,2026-11,no,Zamfara,North-West,Tsafe,Other,Other,Resolved,1,0,20261219-1632
+EGRI-261103-DEL-T075,2026-11-03,2026-11-02,2026-11,no,Delta,South-South,Ika South,Vote buying,Misconduct,Resolved,0,0,20261219-1632
+EGRI-261104-KAT-T073,2026-11-04,2026-11-02,2026-11,yes,Katsina,North-West,Daura,Communal conflict,Violence,Confirmed,0,1,20261219-1632
+EGRI-261105-PLA-T072,2026-11-05,2026-11-02,2026-11,no,Plateau,North-Central,Barkin Ladi,Vote buying,Misconduct,Resolved,0,0,20261219-1632
+EGRI-261107-KAN-T069,2026-11-07,2026-11-02,2026-11,yes,Kano,North-West,Kano Municipal,Thuggery or cult,Violence,Resolved,0,1,20261219-1632
+EGRI-261107-DEL-T071,2026-11-07,2026-11-02,2026-11,yes,Delta,South-South,Isoko North,Attack on rally,Violence,Resolved,0,1,20261219-1632
+EGRI-261108-KAD-T070,2026-11-08,2026-11-02,2026-11,yes,Kaduna,North-West,Chikun,Vote buying,Misconduct,Corroborated,0,0,20261219-1632
+EGRI-261108-PLA-T074,2026-11-08,2026-11-02,2026-11,yes,Plateau,North-Central,,Attack on candidate,Violence,Resolved,1,2,20261219-1632
+EGRI-261110-KOG-T078,2026-11-10,2026-11-09,2026-11,yes,Kogi,North-Central,Ankpa,Vote buying,Misconduct,Corroborated,0,0,20261219-1632
+EGRI-261110-NIG-T079,2026-11-10,2026-11-09,2026-11,no,Niger,North-Central,Chanchaga,Kidnapping,Violence,Confirmed,1,1,20261219-1632
+EGRI-261111-PLA-T077,2026-11-11,2026-11-09,2026-11,yes,Plateau,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261112-KAT-T081,2026-11-12,2026-11-09,2026-11,yes,Katsina,North-West,,Attack on rally,Violence,Confirmed,1,1,20261219-1632
+EGRI-261114-KAD-T080,2026-11-14,2026-11-09,2026-11,yes,Kaduna,North-West,Kaduna South,Attack on candidate,Violence,Confirmed,0,1,20261219-1632
+EGRI-261114-TAR-T082,2026-11-14,2026-11-09,2026-11,yes,Taraba,North-East,Wukari,Communal conflict,Violence,Confirmed,1,2,20261219-1632
+EGRI-261114-PLA-T084,2026-11-14,2026-11-09,2026-11,yes,Plateau,North-Central,Mangu,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261115-SOK-T083,2026-11-15,2026-11-09,2026-11,yes,Sokoto,North-West,Sokoto South,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261116-ZAM-T092,2026-11-16,2026-11-16,2026-11,yes,Zamfara,North-West,Zurmi,Attack on candidate,Violence,Corroborated,0,1,20261219-1632
+EGRI-261118-KAD-T093,2026-11-18,2026-11-16,2026-11,yes,Kaduna,North-West,Zaria,Disinformation,Information,Resolved,0,0,20261219-1632
+EGRI-261119-DEL-T088,2026-11-19,2026-11-16,2026-11,yes,Delta,South-South,Ughelli South,Other,Other,Corroborated,0,0,20261219-1632
+EGRI-261119-RIV-T089,2026-11-19,2026-11-16,2026-11,yes,Rivers,South-South,Ikwerre,Communal conflict,Violence,Corroborated,1,2,20261219-1632
+EGRI-261121-BEN-T087,2026-11-21,2026-11-16,2026-11,yes,Benue,North-Central,Guma,Vote buying,Misconduct,Confirmed,0,1,20261219-1632
+EGRI-261121-KAD-T091,2026-11-21,2026-11-16,2026-11,yes,Kaduna,North-West,Chikun,Other,Other,Confirmed,0,0,20261219-1632
+EGRI-261122-DEL-T085,2026-11-22,2026-11-16,2026-11,yes,Delta,South-South,Not recorded,Attack on candidate,Violence,Corroborated,1,1,20261219-1632
+EGRI-261122-BOR-T086,2026-11-22,2026-11-16,2026-11,yes,Borno,North-East,Jere,Disinformation,Information,Resolved,0,1,20261219-1632
+EGRI-261122-KAT-T090,2026-11-22,2026-11-16,2026-11,yes,Katsina,North-West,Daura,Intimidation,Intimidation,Confirmed,0,1,20261219-1632
+EGRI-261123-ABY-T095,2026-11-23,2026-11-23,2026-11,no,Abia,South-East,,Disinformation,Information,Confirmed,0,0,20261219-1632
+EGRI-261126-ZAM-T094,2026-11-26,2026-11-23,2026-11,yes,Zamfara,North-West,,Attack on candidate,Violence,Resolved,1,1,20261219-1632
+EGRI-261126-BEN-T098,2026-11-26,2026-11-23,2026-11,no,Benue,North-Central,Otukpo,Vote buying,Misconduct,Confirmed,0,0,20261219-1632
+EGRI-261126-BEN-T100,2026-11-26,2026-11-23,2026-11,yes,Benue,North-Central,Guma,Communal conflict,Violence,Confirmed,1,2,20261219-1632
+EGRI-261127-NAS-T097,2026-11-27,2026-11-23,2026-11,no,Nasarawa,North-Central,Nasarawa,Kidnapping,Violence,Confirmed,0,2,20261219-1632
+EGRI-261128-EBO-T099,2026-11-28,2026-11-23,2026-11,no,Ebonyi,South-East,,Communal conflict,Violence,Confirmed,1,1,20261219-1632
+EGRI-261129-KAN-T096,2026-11-29,2026-11-23,2026-11,no,Kano,North-West,Kano Municipal,Attack on rally,Violence,Resolved,1,1,20261219-1632
+EGRI-261130-KAN-T106,2026-11-30,2026-11-30,2026-11,yes,Kano,North-West,Dala,Attack on rally,Violence,Confirmed,1,2,20261219-1632
+EGRI-261201-DEL-T101,2026-12-01,2026-11-30,2026-12,no,Delta,South-South,Ndokwa West,Attack on rally,Violence,Corroborated,0,2,20261219-1632
+EGRI-261201-SOK-T103,2026-12-01,2026-11-30,2026-12,yes,Sokoto,North-West,Wamakko,Thuggery or cult,Violence,Resolved,0,1,20261219-1632
+EGRI-261201-PLA-T104,2026-12-01,2026-11-30,2026-12,no,Plateau,North-Central,,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261201-NAS-T107,2026-12-01,2026-11-30,2026-12,yes,Nasarawa,North-Central,Lafia,Communal conflict,Violence,Corroborated,1,2,20261219-1632
+EGRI-261201-DEL-T108,2026-12-01,2026-11-30,2026-12,yes,Delta,South-South,,Communal conflict,Violence,Confirmed,0,5,20261219-1632
+EGRI-261203-KAN-T102,2026-12-03,2026-11-30,2026-12,yes,Kano,North-West,,Intimidation,Intimidation,Confirmed,0,1,20261219-1632
+EGRI-261206-RIV-T105,2026-12-06,2026-11-30,2026-12,yes,Rivers,South-South,Obio/Akpor,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261207-KAD-T112,2026-12-07,2026-12-07,2026-12,yes,Kaduna,North-West,Chikun,Communal conflict,Violence,Confirmed,1,1,20261219-1632
+EGRI-261208-ZAM-T111,2026-12-08,2026-12-07,2026-12,yes,Zamfara,North-West,Gusau,Other,Other,Resolved,1,0,20261219-1632
+EGRI-261209-SOK-T113,2026-12-09,2026-12-07,2026-12,yes,Sokoto,North-West,,Thuggery or cult,Violence,Confirmed,0,1,20261219-1632
+EGRI-261211-BOR-T110,2026-12-11,2026-12-07,2026-12,yes,Borno,North-East,Jere,Communal conflict,Violence,Resolved,0,1,20261219-1632
+EGRI-261211-BOR-T115,2026-12-11,2026-12-07,2026-12,yes,Borno,North-East,Maiduguri,Attack on candidate,Violence,Confirmed,1,2,20261219-1632
+EGRI-261212-DEL-T109,2026-12-12,2026-12-07,2026-12,no,Delta,South-South,Warri North,Other,Other,Confirmed,1,0,20261219-1632
+EGRI-261213-PLA-T114,2026-12-13,2026-12-07,2026-12,yes,Plateau,North-Central,Not recorded,Communal conflict,Violence,Confirmed,1,1,20261219-1632
+EGRI-261214-PLA-T119,2026-12-14,2026-12-14,2026-12,no,Plateau,North-Central,Jos South,Other,Other,Confirmed,0,1,20261219-1632
+EGRI-261214-BAU-T120,2026-12-14,2026-12-14,2026-12,yes,Bauchi,North-East,Ningi,Other,Other,Corroborated,0,0,20261219-1632
+EGRI-261216-ENU-T117,2026-12-16,2026-12-14,2026-12,no,Enugu,South-East,,Communal conflict,Violence,Resolved,1,2,20261219-1632
+EGRI-261217-TAR-T116,2026-12-17,2026-12-14,2026-12,yes,Taraba,North-East,Gassol,Kidnapping,Violence,Resolved,1,2,20261219-1632
+EGRI-261219-KAD-T118,2026-12-19,2026-12-14,2026-12,yes,Kaduna,North-West,Not recorded,Attack on rally,Violence,Corroborated,0,1,20261219-1632

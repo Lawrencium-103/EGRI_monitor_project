@@ -9,8 +9,9 @@ import {
   weeklySeries,
   weeklyTrend,
 } from "../lib/derive";
-import { formatDay, formatDayShort } from "../lib/dates";
+import { addDays, formatDay, formatDayShort } from "../lib/dates";
 import { signed } from "../lib/format";
+import { ScopeBar } from "../components/ui";
 import {
   axisLabel,
   baseTextStyle,
@@ -18,7 +19,6 @@ import {
   DARK_GOLD,
   GRID_LINE,
   INK,
-  MUTED,
   NAVY,
   tooltipBase,
   valueAxis,
@@ -114,18 +114,10 @@ function trendOption(points: ReturnType<typeof weeklySeries>, trend: ReturnType<
       symbol: "none",
       animation: false,
       lineStyle: { type: "dashed", color: "#7B8496", width: 1 },
-      label: {
-        show: true,
-        position: "insideEndTop",
-        color: MUTED,
-        fontFamily: "Inter, system-ui, sans-serif",
-        fontSize: 9.5,
-        fontWeight: 600,
-      },
+      label: { show: false },
       data: CONFIG.pollingDates.map((poll) => ({
         xAxis: ts(poll.date),
         name: poll.label,
-        label: { formatter: `${poll.label} · ${formatDayShort(poll.date)}` },
       })),
     },
   });
@@ -372,7 +364,12 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
   };
 
   const baseRows = filterIncidents(incidents, filters, asOf, { ignorePeriod: true });
-  const increases = biggestIncreases(baseRows, asOf, 6);
+  const increases = biggestIncreases(baseRows, asOf, 40)
+    .filter((row) => row.change > 0)
+    .slice(0, 6);
+  const currentFrom = addDays(asOf, -29);
+  const priorFrom = addDays(asOf, -59);
+  const priorTo = addDays(asOf, -30);
 
   const maPoints = weeks;
   const maOpt = maOption(maPoints);
@@ -380,6 +377,9 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
     columns: ["Week starting", "Verified incidents", "4-week average"],
     rows: maPoints.map((point) => [formatDay(point.week_start), point.incidents, point.ma4.toFixed(1)]),
   };
+  const trendSlope = trend ? `${trend.result.slope >= 0 ? "+" : ""}${trend.result.slope.toFixed(2)}` : "";
+  const cumulativeFinal = cumulative[cumulative.length - 1];
+  const afterPollCount = buckets.find((bucket) => bucket.label === "After poll")?.count ?? 0;
 
   return (
     <>
@@ -392,9 +392,17 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
         </div>
       </div>
 
+      <ScopeBar
+        filters={filters}
+        asOf={asOf}
+        count={sinceRows.length}
+        unit="verified incidents since 1 Jul"
+        periodNote="not applied on this page — full window since 1 Jul"
+      />
+
       <ChartCard
         title="Incidents per week, with linear trend"
-        subtitle={`${sinceLabel(since)} · Verified · dashed: trend · band: 95% range`}
+        subtitle={`${sinceLabel(since)} · Full window · Verified · OLS line · 95% prediction band`}
         error={incidentsError}
         option={hasData ? weeklyOpt : null}
         table={weeklyTable}
@@ -404,8 +412,35 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
         className="trends-weekly"
         footer={
           <div className="trend-notes">
-            <span>Polling dates from config</span>
-            {!trend && hasData ? <span>Trend shown from 8 weeks of data</span> : null}
+            <span className="trend-legend">
+              <span className="trend-key">
+                <span className="trend-swatch trend-swatch-bar" aria-hidden="true" />
+                Weekly verified
+              </span>
+              <span className="trend-key">
+                <span className="trend-swatch trend-swatch-line" aria-hidden="true" />
+                OLS trend
+              </span>
+              <span className="trend-key">
+                <span className="trend-swatch trend-swatch-band" aria-hidden="true" />
+                95% prediction band
+              </span>
+              <span className="trend-poll-legend">
+                {CONFIG.pollingDates.map((poll) => (
+                  <span key={poll.label} className="trend-poll-key">
+                    <span className="trend-poll-line" aria-hidden="true" />
+                    {poll.label} · {formatDayShort(poll.date)}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span className="trend-summary">
+              {trend
+                ? `Slope ${trendSlope} incidents/week · R² ${trend.result.r2.toFixed(2)} · n = ${trend.weeks} weeks`
+                : hasData
+                  ? "Trend hidden until 8 weeks with data"
+                  : ""}
+            </span>
           </div>
         }
       />
@@ -413,7 +448,7 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
       <div className="trends-mid">
         <ChartCard
           title="Cumulative"
-          subtitle={`${sinceLabel(since)} · Verified`}
+          subtitle={`${sinceLabel(since)} · Full window · Verified`}
           error={incidentsError}
           option={hasData ? cumulativeOpt : null}
           table={cumulativeTable}
@@ -421,11 +456,19 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
           ariaLabel="Line chart of cumulative verified incidents and confirmed deaths since 1 July"
           emptyText="No verified incidents in this period"
           className="trends-cumulative"
+          footer={
+            cumulativeFinal ? (
+              <p className="card-note">
+                To {formatDay(cumulativeFinal.week_start)}: {cumulativeFinal.incidents} incidents ·{" "}
+                {cumulativeFinal.deaths} confirmed deaths.
+              </p>
+            ) : null
+          }
         />
 
         <ChartCard
           title="Days before presidential poll"
-          subtitle={`Verified incidents · ${sinceLabel(since)}`}
+          subtitle={`${CONFIG.pollingDates[0]?.label ?? "Presidential"} poll · ${formatDay(POLL_DATE)} · Verified`}
           error={incidentsError}
           option={hasData && totalBucketCount > 0 ? pollOpt : null}
           table={pollTable}
@@ -433,11 +476,19 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
           ariaLabel="Bar chart of verified incidents grouped by days before the presidential poll"
           emptyText="No verified incidents in this period"
           className="trends-poll"
+          footer={
+            totalBucketCount > 0 ? (
+              <p className="card-note">
+                {totalBucketCount} verified incidents in buckets · 150+ covers all earlier dates
+                {afterPollCount > 0 ? ` · ${afterPollCount} after the poll` : ""}.
+              </p>
+            ) : null
+          }
         />
 
         <Card
           title="Biggest increases"
-          subtitle="Last 30 days vs prior 30"
+          subtitle={`${formatDayShort(currentFrom)}–${formatDayShort(asOf)} vs ${formatDayShort(priorFrom)}–${formatDayShort(priorTo)}`}
           className="trends-increases"
           testId="biggest-increases"
         >
@@ -446,46 +497,49 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
               Data temporarily unavailable
             </p>
           ) : increases.length === 0 ? (
-            <p className="inline-empty">No verified incidents in either 30-day window</p>
+            <p className="inline-empty">No state recorded an increase over the prior 30 days.</p>
           ) : (
-            <div className="table-scroll">
-              <table className="data-table compact-table increases-table">
-                <thead>
-                  <tr>
-                    <th scope="col">State</th>
-                    <th scope="col" className="num">
-                      30 days
-                    </th>
-                    <th scope="col" className="num">
-                      Prior 30
-                    </th>
-                    <th scope="col" className="num">
-                      Change
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {increases.map((row) => {
-                    const tone = row.change > 0 ? "change-up" : row.change < 0 ? "change-down" : "change-flat";
-                    return (
-                      <tr key={row.state}>
-                        <th scope="row">{row.state}</th>
-                        <td className="num">{row.current}</td>
-                        <td className="num">{row.prior}</td>
-                        <td className={`num ${tone}`}>{signed(row.change)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <div className="table-scroll">
+                <table className="data-table compact-table increases-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">State</th>
+                      <th scope="col" className="num">
+                        30 days
+                      </th>
+                      <th scope="col" className="num">
+                        Prior 30
+                      </th>
+                      <th scope="col" className="num">
+                        Change
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {increases.map((row) => {
+                      const tone = row.change > 0 ? "change-up" : row.change < 0 ? "change-down" : "change-flat";
+                      return (
+                        <tr key={row.state}>
+                          <th scope="row">{row.state}</th>
+                          <td className="num">{row.current}</td>
+                          <td className="num">{row.prior}</td>
+                          <td className={`num ${tone}`}>{signed(row.change)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="card-note">States with an increase only, ordered by absolute change.</p>
+            </>
           )}
         </Card>
       </div>
 
       <ChartCard
         title="4-week moving average"
-        subtitle={`Bars: weekly · line: 4-week average · ${sinceLabel(since)}`}
+        subtitle={`Bars: weekly · line: 4-week average · ${sinceLabel(since)} · Full window`}
         error={incidentsError}
         option={hasData ? maOpt : null}
         table={maTable}
@@ -493,6 +547,11 @@ export function TrendsPage({ dataset, filters, asOf }: PageProps) {
         ariaLabel="Weekly verified incident bars with a four-week moving average line since 1 July"
         emptyText="No verified incidents in this period"
         className="trends-ma"
+        footer={
+          hasData ? (
+            <p className="card-note">The first 3 weeks average the weeks available so far; from week 4 onward the window is 4 weeks.</p>
+          ) : null
+        }
       />
     </>
   );

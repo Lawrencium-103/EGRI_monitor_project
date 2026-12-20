@@ -23,7 +23,8 @@ export function EChart({ option, ariaLabel, className, style, onSelect }: EChart
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const chart = echarts.init(el, undefined, { renderer: "canvas" });
+    const devicePixelRatio = typeof window === "undefined" ? 1 : Math.max(2, window.devicePixelRatio || 1);
+    const chart = echarts.init(el, undefined, { renderer: "canvas", devicePixelRatio });
     chartRef.current = chart;
     (el as unknown as { __egriChart?: unknown }).__egriChart = chart;
     chart.on("click", (params: { name?: string }) => {

@@ -1,6 +1,7 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATEGORY_GROUPS, CONFIG } from "./config";
-import type { Dataset } from "./data/source";
+import type { CoreIssue, Dataset } from "./data/source";
 import { loadCachedDataset, loadDataset, metaMap, tabRows } from "./data/source";
 import {
   DEFAULT_FILTERS,
@@ -13,7 +14,7 @@ import {
   type PeriodKind,
 } from "./lib/filters";
 import { minutesSinceLagos, parseLagosTimestamp } from "./lib/dates";
-import { DATA_NOT_AVAILABLE_TITLE } from "./lib/messages";
+import { DATA_NOT_AVAILABLE_TITLE, NEEDS_UPDATE_TITLE } from "./lib/messages";
 import { canonicalStateName, STATE_NAMES, ZONES } from "./lib/geo";
 import { downloadCsv } from "./lib/csvExport";
 import { Notice } from "./components/ui";
@@ -150,17 +151,13 @@ function headerStatus(dataset: Dataset, mode: SourceMode): HeaderStatus {
 }
 
 function Header({
-  page,
-  filters,
-  explicitSource,
   status,
   onBrandClick,
+  children,
 }: {
-  page: PageKey;
-  filters: Filters;
-  explicitSource: SourceMode | null;
   status: HeaderStatus | null;
   onBrandClick: () => void;
+  children?: ComponentChildren;
 }) {
   const base = import.meta.env.BASE_URL || "./";
   const logo = `${base}brand/logo.svg`;
@@ -185,21 +182,35 @@ function Header({
           ) : null}
         </div>
       </div>
-      <nav className="site-tabs" aria-label="Pages">
-        <div className="tabs-inner">
-          {TABS.map((tab) => (
-            <a
-              key={tab.key}
-              className={`tab-link ${page === tab.key ? "is-active" : ""}`}
-              href={buildHash(tab.key, filters, explicitSource)}
-              aria-current={page === tab.key ? "page" : undefined}
-            >
-              {tab.label}
-            </a>
-          ))}
-        </div>
-      </nav>
+      {children}
     </header>
+  );
+}
+
+function PageNav({
+  page,
+  filters,
+  explicitSource,
+}: {
+  page: PageKey;
+  filters: Filters;
+  explicitSource: SourceMode | null;
+}) {
+  return (
+    <nav className="site-tabs" aria-label="Dashboard pages">
+      <div className="tabs-inner">
+        {TABS.map((tab) => (
+          <a
+            key={tab.key}
+            className={`tab-link ${page === tab.key ? "is-active" : ""}`}
+            href={buildHash(tab.key, filters, explicitSource)}
+            aria-current={page === tab.key ? "page" : undefined}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -414,39 +425,79 @@ function Footer({
   );
 }
 
+function LoadingGate() {
+  const base = import.meta.env.BASE_URL || "./";
+  return (
+    <div className="gate gate-loading" role="status" aria-live="polite" aria-busy="true">
+      <div className="loader-backdrop" aria-hidden="true">
+        <span className="loader-glow" />
+        <span className="loader-orbit loader-orbit-a" />
+        <span className="loader-orbit loader-orbit-b" />
+        <span className="loader-orbit loader-orbit-c" />
+      </div>
+      <div className="loader-card">
+        <div className="loader-brand">
+          <img className="loader-mark" src={`${base}brand/logo.svg`} width={48} height={48} alt="" />
+          <div className="loader-brand-text">
+            <p className="loader-org">Effective Governance Research Institute</p>
+            <h1 className="gate-title">Election Security Monitor</h1>
+          </div>
+        </div>
+        <p className="loader-status">Loading verified records</p>
+        <div className="loader-track" aria-hidden="true">
+          <span className="loader-bar" />
+        </div>
+        <ul className="loader-stages" aria-hidden="true">
+          <li className="loader-stage loader-stage-1">Connecting to the published data sheet</li>
+          <li className="loader-stage loader-stage-2">Validating public tabs and Lagos dates</li>
+          <li className="loader-stage loader-stage-3">Drawing maps, charts and accessible tables</li>
+        </ul>
+        <p className="loader-foot">Read only · public tabs only · no stored credentials</p>
+      </div>
+    </div>
+  );
+}
+
 function Gate({
   kind,
   message,
   onRetry,
 }: {
-  kind: "loading" | "error";
+  kind: "loading" | "error" | "update" | "status";
   message?: string;
   onRetry?: () => void;
 }) {
+  if (kind === "loading") return <LoadingGate />;
+  const title = kind === "update" ? NEEDS_UPDATE_TITLE : DATA_NOT_AVAILABLE_TITLE;
   return (
-    <div className="gate" role={kind === "error" ? "alert" : "status"} aria-live="polite">
+    <div className={`gate gate-error gate-${kind}`} role="alert" aria-live="polite">
       <div className="gate-card">
         <p className="gate-eyebrow">EGRI Election Security Monitor</p>
-        {kind === "loading" ? (
-          <>
-            <h1 className="gate-title">Loading verified records</h1>
-            <p className="gate-text">Connecting to the EGRI Election Data sheet.</p>
-          </>
-        ) : (
-          <>
-            <h1 className="gate-title">{DATA_NOT_AVAILABLE_TITLE}</h1>
-            <p className="gate-text">
-              The dashboard needs a valid published <strong>pub_meta</strong> tab before it can show any figures.
-              No charts or numbers are displayed until the EGRI Election Data sheet is ready.
-            </p>
-            {message ? <p className="gate-detail">{message}</p> : null}
-            {onRetry ? (
-              <button type="button" className="btn-primary" onClick={onRetry}>
-                Retry
-              </button>
-            ) : null}
-          </>
-        )}
+        <h1 className="gate-title">{title}</h1>
+        {kind === "error" ? (
+          <p className="gate-text">
+            The dashboard needs a valid published <strong>pub_meta</strong> tab before it can show any figures.
+            No charts or numbers are displayed until the EGRI Election Data sheet is ready.
+          </p>
+        ) : null}
+        {kind === "update" ? (
+          <p className="gate-text">
+            The published sheet has a newer schema version than this dashboard supports. Update the dashboard before
+            reading this sheet; no charts or numbers are shown until then.
+          </p>
+        ) : null}
+        {kind === "status" ? (
+          <p className="gate-text">
+            The latest data run has not passed yet. No charts or numbers are shown until a run with status OK is
+            published.
+          </p>
+        ) : null}
+        {message ? <p className="gate-detail">{message}</p> : null}
+        {onRetry ? (
+          <button type="button" className="btn-primary" onClick={onRetry}>
+            Retry
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -456,7 +507,7 @@ export function App() {
   const [route, setRoute] = useState<RouteState>(readLocation);
   const [dataset, setDataset] = useState<Dataset | null>(() => loadCachedDataset(readLocation().source));
   const [loading, setLoading] = useState(false);
-  const [fatal, setFatal] = useState<string | null>(null);
+  const [fatal, setFatal] = useState<{ kind: CoreIssue; message: string } | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const datasetRef = useRef<Dataset | null>(dataset);
   datasetRef.current = dataset;
@@ -489,7 +540,10 @@ export function App() {
         if (cancelled) return;
         const previous = datasetRef.current;
         if (fresh.coreError) {
-          if (previous && previous.mode === mode && !previous.coreError) {
+          if (fresh.coreKind === "update") {
+            setDataset(null);
+            setFatal({ kind: "update", message: fresh.coreError });
+          } else if (previous && previous.mode === mode && !previous.coreError) {
             setDataset({
               ...previous,
               cacheNotice: "Showing the last good data while the sheet reconnects.",
@@ -497,7 +551,7 @@ export function App() {
             setFatal(null);
           } else {
             setDataset(null);
-            setFatal(fresh.coreError);
+            setFatal({ kind: fresh.coreKind ?? "missing", message: fresh.coreError });
           }
         } else {
           setDataset(fresh);
@@ -586,9 +640,9 @@ export function App() {
     if (fatal) {
       return (
         <Gate
-          kind="error"
-          message={fatal}
-          onRetry={() => {
+          kind={fatal.kind === "update" ? "update" : fatal.kind === "status" ? "status" : "error"}
+          message={fatal.message}
+          onRetry={fatal.kind === "update" ? undefined : () => {
             setFatal(null);
             setRetryNonce((value) => value + 1);
           }}
@@ -678,13 +732,9 @@ export function App() {
       >
         Skip to content
       </a>
-      <Header
-        page={route.page}
-        filters={route.filters}
-        explicitSource={route.explicitSource}
-        status={status}
-        onBrandClick={() => navigatePage("overview", route.filters, true)}
-      />
+      <Header status={status} onBrandClick={() => navigatePage("overview", route.filters, true)}>
+        <PageNav page={route.page} filters={route.filters} explicitSource={route.explicitSource} />
+      </Header>
       <FilterBar filters={route.filters} asOf={asOf} onChange={(next) => updateFilters(next)} />
       <main id="main-content" className="content" tabIndex={-1}>
         {active.cacheNotice ? <Notice>{active.cacheNotice}</Notice> : null}

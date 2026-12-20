@@ -1,0 +1,97 @@
+tab,column,meaning,type,nullable,example,key
+README,about,Short note about this dataset and when it was updated,string,no,Sample data,no
+pub_meta,key,Metadata key,string,no,status,yes
+pub_meta,value,Metadata value,string,no,OK,no
+Election Data,incident_id,EGRI incident reference,string,no,EGRI-261107-DEL-T003,yes
+Election Data,date_lagos,"Incident date in Lagos time, YYYY-MM-DD",date,no,2026-11-07,no
+Election Data,week_start,"Monday that starts the week, YYYY-MM-DD",date,no,2026-11-02,no
+Election Data,month,"Month, YYYY-MM",month,no,2026-11,no
+Election Data,time_known,yes if the time of day is known,"enum: yes, no",no,yes,no
+Election Data,state,Nigerian state; blank if not known,enum: 37 states,yes,Delta,no
+Election Data,zone,Geopolitical zone of the state,enum: 6 zones,yes,South-South,no
+Election Data,lga,Local government area; blank until 72 hours after the incident,string,yes,Oshimili South,no
+Election Data,category,EGRI incident category,string,no,Armed attack on campaign or rally,no
+Election Data,category_group,Category group,"enum: Violence, Intimidation, Misconduct, Information, Other",no,Violence,no
+Election Data,status,Verification status,"enum: Corroborated, Confirmed, Resolved",no,Confirmed,no
+Election Data,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,6,no
+Election Data,confirmed_injuries,Injuries confirmed by an authoritative source; blank counts as 0,integer,no,5,no
+Election Data,data_version,"Run that produced the row, YYYYMMDD-HHMM Lagos time",string,no,20261219-1632,no
+dim_states,state,Nigerian state; blank if not known,enum: 37 states,no,Abia,yes
+dim_states,zone,Geopolitical zone of the state,enum: 6 zones,no,South-East,no
+agg_kpis,metric,KPI name,string,no,verified_incidents,yes
+agg_kpis,value,Value of the metric,number,no,1,no
+agg_kpis,change_7d,Value minus the value 7 days before today; blank until that row exists,number,yes,0,no
+agg_kpis,as_of,"Run time in Lagos time, YYYY-MM-DD HH:MM",datetime,no,2026-12-19 16:32,no
+agg_state,state,Nigerian state,enum: 37 states,no,Abia,yes
+agg_state,zone,Geopolitical zone of the state,enum: 6 zones,no,South-East,no
+agg_state,risk_level,Analyst-approved risk level,"enum: Not assessed, Low, Medium, Medium-High, High, Critical",no,Not assessed,no
+agg_state,risk_approved_date,Date a named analyst approved the risk level; blank if none,date,yes,2026-12-18,no
+agg_state,verified_total,Number of verified incidents,integer,no,0,no
+agg_state,verified_30d,Verified incidents in the last 30 days,integer,no,0,no
+agg_state,verified_prior_30d,Verified incidents in the 30 days before that,integer,no,0,no
+agg_state,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,0,no
+agg_state,confirmed_injuries,Injuries confirmed by an authoritative source; blank counts as 0,integer,no,0,no
+agg_state,last_incident_date,Date of the latest verified incident,date,yes,2026-11-07,no
+agg_lga,state,Nigerian state,enum: 37 states,no,Delta,yes
+agg_lga,lga,Local government area; Not recorded if no public LGA,string,no,Oshimili South,yes
+agg_lga,verified_total,Number of verified incidents,integer,no,1,no
+agg_lga,verified_30d,Verified incidents in the last 30 days,integer,no,0,no
+agg_lga,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,6,no
+agg_weekly,week_start,"Monday that starts the week, YYYY-MM-DD",date,no,2026-06-29,yes
+agg_weekly,verified_incidents,Number of verified incidents,integer,no,0,no
+agg_weekly,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,0,no
+agg_weekly,ma4,Average of verified incidents in this week and the 3 weeks before,number,no,0.25,no
+agg_category_month,month,"Month, YYYY-MM",month,no,2026-11,yes
+agg_category_month,category_group,Category group,"enum: Violence, Intimidation, Misconduct, Information, Other",no,Violence,yes
+agg_category_month,category,EGRI incident category,string,no,Armed attack on campaign or rally,yes
+agg_category_month,verified_incidents,Number of verified incidents,integer,no,1,no
+agg_category_month,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,6,no
+agg_zone_category,zone,Geopolitical zone of the state,enum: 6 zones,no,South-South,yes
+agg_zone_category,category_group,Category group,"enum: Violence, Intimidation, Misconduct, Information, Other",no,Violence,yes
+agg_zone_category,verified_incidents,Number of verified incidents,integer,no,1,no
+pub_state_risk_history,state,Nigerian state,enum: 37 states,no,Delta,yes
+pub_state_risk_history,risk_level,Analyst-approved risk level,"enum: Not assessed, Low, Medium, Medium-High, High, Critical",no,High,no
+pub_state_risk_history,approved_date,Date a named analyst approved the risk level,date,no,2026-12-18,yes
+pub_bulletins,bulletin_id,EGRI bulletin reference,string,no,B-0001,yes
+pub_bulletins,date,"Date in Lagos time, YYYY-MM-DD",date,no,2026-12-18,no
+pub_bulletins,title,Title,string,no,Weekly security update,no
+pub_bulletins,summary,Short summary of the bulletin,string,yes,Short public summary,no
+pub_bulletins,status,Published or Withdrawn,"enum: Published, Withdrawn",no,Published,no
+pub_bulletins,withdrawn_reason,Reason a published bulletin was withdrawn,string,yes,,no
+txt_headlines,published_date,Headline publication date in Lagos time,date,no,2026-12-19,no
+txt_headlines,outlet,News outlet,string,no,Vanguard,no
+txt_headlines,title,Title,string,no,Election security update,no
+txt_headlines,url,Link to the article,url,no,https://example.org/article,yes
+txt_headlines,state,State named in the source record or headline,enum: 37 states,yes,Zamfara,no
+txt_headlines,theme,"First theme in ref_themes with a matching term, else Other",enum: ref_themes theme or Other,no,Other,no
+txt_headlines,data_version,"Run that produced the row, YYYYMMDD-HHMM Lagos time",string,no,20261219-1632,no
+txt_terms,term,"Search term (whole word or phrase, case ignored)",string,no,attack,yes
+txt_terms,theme,"First theme in ref_themes with a matching term, else Other",enum: ref_themes theme or Other,no,Violence,no
+txt_terms,mentions_28d,Headlines with the term in the last 28 days,integer,no,34,no
+txt_terms,mentions_prior_28d,Headlines with the term in the 28 days before that,integer,no,0,no
+txt_terms,change,mentions_28d minus mentions_prior_28d (a count),integer,no,34,no
+txt_themes_weekly,week_start,"Monday that starts the week, YYYY-MM-DD",date,no,2026-12-07,yes
+txt_themes_weekly,theme,"First theme in ref_themes with a matching term, else Other",enum: ref_themes theme or Other,no,INEC,yes
+txt_themes_weekly,headlines,Number of headlines,integer,no,11,no
+txt_outlet_themes,outlet,News outlet,string,no,AllAfrica,yes
+txt_outlet_themes,theme,"First theme in ref_themes with a matching term, else Other",enum: ref_themes theme or Other,no,INEC,yes
+txt_outlet_themes,headlines_90d,Headlines in the last 90 days,integer,no,1,no
+ref_themes,theme,Theme name,enum: ref_themes theme or Other,no,Violence,yes
+ref_themes,term,"Search term (whole word or phrase, case ignored)",string,no,attack,yes
+hist_kpis_daily,date,"Date in Lagos time, YYYY-MM-DD",date,no,2026-12-20,yes
+hist_kpis_daily,verified_incidents,Number of verified incidents,integer,no,1,no
+hist_kpis_daily,confirmed_deaths,Deaths confirmed by an authoritative source; blank counts as 0,integer,no,6,no
+hist_kpis_daily,confirmed_injuries,Injuries confirmed by an authoritative source; blank counts as 0,integer,no,5,no
+hist_kpis_daily,states_affected,States with at least one verified incident,integer,no,1,no
+hist_kpis_daily,high_critical_states,States rated High or Critical,integer,no,0,no
+hist_state_daily,date,"Date in Lagos time, YYYY-MM-DD",date,no,2026-12-20,yes
+hist_state_daily,state,Nigerian state,enum: 37 states,no,Abia,yes
+hist_state_daily,risk_level,Analyst-approved risk level,"enum: Not assessed, Low, Medium, Medium-High, High, Critical",no,Not assessed,no
+hist_state_daily,verified_total,Number of verified incidents,integer,no,0,no
+DICTIONARY,tab,Tab name in this file,string,no,agg_state,yes
+DICTIONARY,column,Column name in that tab,string,no,verified_30d,yes
+DICTIONARY,meaning,What the column holds,string,no,Verified incidents in the last 30 days,no
+DICTIONARY,type,Data type,string,no,integer,no
+DICTIONARY,nullable,yes if the cell can be blank,"enum: yes, no",no,no,no
+DICTIONARY,example,"A real value from this run, or a sample value",string,yes,1,no
+DICTIONARY,key,yes if the column is part of the unique key of the tab,"enum: yes, no",no,no,no

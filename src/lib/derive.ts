@@ -452,7 +452,15 @@ export function biggestIncreases(rows: Row[], asOf: string, limit = 7): Increase
 
 export interface KpiValue {
   value: number;
-  change: number;
+  change: number | null;
+}
+
+export interface KpiSparklines {
+  incidents: number[];
+  deaths: number[];
+  injuries: number[];
+  states: number[];
+  highCritical: number[];
 }
 
 export interface KpiSet {
@@ -461,8 +469,83 @@ export interface KpiSet {
   injuries: KpiValue;
   states: KpiValue;
   highCritical: KpiValue;
+  sparklines: KpiSparklines;
   official: boolean;
   mismatch: boolean;
+}
+
+const SPARK_DAYS = 14;
+
+function sparkDates(anchor: string): string[] {
+  return Array.from({ length: SPARK_DAYS }, (_, index) => addDays(anchor, -(SPARK_DAYS - 1 - index)));
+}
+
+function sparklinesFromHist(rows: Row[], anchor: string): KpiSparklines | null {
+  const dates = sparkDates(anchor);
+  const map = new Map<string, Row>();
+  for (const row of rows) {
+    const date = normalizeDate(row.date);
+    if (date) map.set(date, row);
+  }
+  if (dates.filter((date) => map.has(date)).length < 7) return null;
+  const series = (key: string) =>
+    dates.map((date) => {
+      const row = map.get(date);
+      return row ? num(row, key) : 0;
+    });
+  return {
+    incidents: series("verified_incidents"),
+    deaths: series("confirmed_deaths"),
+    injuries: series("confirmed_injuries"),
+    states: series("states_affected"),
+    highCritical: series("high_critical_states"),
+  };
+}
+
+function dailySparklines(rows: Row[], dates: string[]): Omit<KpiSparklines, "highCritical"> {
+  const incidents: number[] = [];
+  const deaths: number[] = [];
+  const injuries: number[] = [];
+  const states: number[] = [];
+  for (const date of dates) {
+    const dayRows = rows.filter((row) => normalizeDate(row.date_lagos) === date);
+    incidents.push(dayRows.length);
+    deaths.push(dayRows.reduce((sum, row) => sum + num(row, "confirmed_deaths"), 0));
+    injuries.push(dayRows.reduce((sum, row) => sum + num(row, "confirmed_injuries"), 0));
+    const affected = new Set<string>();
+    for (const row of dayRows) {
+      const state = canonicalStateName(row.state);
+      if (state) affected.add(state);
+    }
+    states.push(affected.size);
+  }
+  return { incidents, deaths, injuries, states };
+}
+
+function highCriticalSparkline(riskHistory: Row[], scope: Set<string>, dates: string[]): number[] {
+  const events = new Map<string, { date: string; high: boolean }[]>();
+  for (const row of riskHistory) {
+    const state = canonicalStateName(row.state);
+    const date = normalizeDate(row.approved_date);
+    if (!state || !date || !scope.has(state)) continue;
+    const entry = events.get(state) ?? [];
+    entry.push({ date, high: ["High", "Critical"].includes(riskLevel(row.risk_level)) });
+    events.set(state, entry);
+  }
+  if (events.size === 0) return [];
+  for (const entry of events.values()) entry.sort((a, b) => a.date.localeCompare(b.date));
+  return dates.map((date) => {
+    let count = 0;
+    for (const entry of events.values()) {
+      let high = false;
+      for (const event of entry) {
+        if (event.date <= date) high = event.high;
+        else break;
+      }
+      if (high) count += 1;
+    }
+    return count;
+  });
 }
 
 export function stateScope(filters: Filters): string[] {
@@ -474,9 +557,19 @@ export function stateScope(filters: Filters): string[] {
   return STATES.map((state) => state.name);
 }
 
-function officialKpiMap(rows: Row[]): Map<string, { value: number; change: number }> {
-  const map = new Map<string, { value: number; change: number }>();
-  for (const row of rows) map.set(str(row, "metric"), { value: num(row, "value"), change: num(row, "change_7d") });
+function officialKpiMap(rows: Row[]): Map<string, { value: number; change: number | null }> {
+  const map = new Map<string, { value: number; change: number | null }>();
+  for (const row of rows) {
+    const rawChange = row.change_7d;
+    const change =
+      rawChange === null || rawChange === undefined || String(rawChange).trim() === ""
+        ? null
+        : Number(rawChange);
+    map.set(str(row, "metric"), {
+      value: num(row, "value"),
+      change: change === null || !Number.isFinite(change) ? null : change,
+    });
+  }
   return map;
 }
 
@@ -547,12 +640,20 @@ export function computeKpis(opts: {
     if (["High", "Critical"].includes(info.level) && inWindow(info.date, windows.current)) highCriticalChange += 1;
   }
 
+  const dates = sparkDates(anchor);
+  const histSpark = useHist && histHasRows ? sparklinesFromHist(histKpis, anchor) : null;
+  const sparklines: KpiSparklines = histSpark ?? {
+    ...dailySparklines(baseRows, dates),
+    highCritical: highCriticalSparkline(riskHistory, scopeSet, dates),
+  };
+
   const computed: KpiSet = {
     incidents: { value: totals.incidents, change: incidentsChange },
     deaths: { value: totals.deaths, change: deathsChange },
     injuries: { value: totals.injuries, change: injuriesChange },
     states: { value: totals.states, change: currentTotals.states - priorTotals.states },
     highCritical: { value: highCriticalValue, change: highCriticalChange },
+    sparklines,
     official: false,
     mismatch: false,
   };
@@ -569,23 +670,25 @@ export function computeKpis(opts: {
     const present = keys.filter(([, metric]) => official.has(metric));
     const mismatch = present.some(([key, metric]) => {
       const entry = computed[key];
-      const expected = official.get(metric) as { value: number; change: number };
+      const expected = official.get(metric) as { value: number; change: number | null };
       return typeof entry === "object" && "value" in entry && entry.value !== expected.value;
     });
     if (mismatch) {
       console.warn(
         "[EGRI] Browser totals do not match agg_kpis; showing the official sheet figures in the KPI cards.",
       );
-      for (const [key, metric] of present) {
-        const expected = official.get(metric) as { value: number; change: number };
-        const entry = computed[key];
-        if (typeof entry === "object" && "value" in entry) {
-          entry.value = expected.value;
-          entry.change = expected.change;
-        }
-      }
       computed.official = true;
       computed.mismatch = true;
+    }
+    // On default filters the official agg_kpis value and change_7d (which may be
+    // blank/null until history exists) are authoritative.
+    for (const [key, metric] of present) {
+      const expected = official.get(metric) as { value: number; change: number | null };
+      const entry = computed[key];
+      if (typeof entry === "object" && "value" in entry) {
+        entry.value = expected.value;
+        entry.change = expected.change;
+      }
     }
   }
 

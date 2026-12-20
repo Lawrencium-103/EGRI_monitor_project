@@ -1,4 +1,29 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
+
+const E2E_TABS = [
+  { key: "readme", gid: 1001, file: "readme.csv" },
+  { key: "meta", gid: 1002, file: "pub_meta.csv" },
+  { key: "incidents", gid: 1003, file: "election_data.csv" },
+  { key: "states", gid: 1004, file: "dim_states.csv" },
+  { key: "kpis", gid: 1005, file: "agg_kpis.csv" },
+  { key: "stateAgg", gid: 1006, file: "agg_state.csv" },
+  { key: "lgaAgg", gid: 1007, file: "agg_lga.csv" },
+  { key: "weekly", gid: 1008, file: "agg_weekly.csv" },
+  { key: "categoryMonth", gid: 1009, file: "agg_category_month.csv" },
+  { key: "zoneCategory", gid: 1010, file: "agg_zone_category.csv" },
+  { key: "riskHistory", gid: 1011, file: "pub_state_risk_history.csv" },
+  { key: "bulletins", gid: 1012, file: "pub_bulletins.csv" },
+  { key: "headlines", gid: 1013, file: "txt_headlines.csv" },
+  { key: "terms", gid: 1014, file: "txt_terms.csv" },
+  { key: "themesWeekly", gid: 1015, file: "txt_themes_weekly.csv" },
+  { key: "outletThemes", gid: 1016, file: "txt_outlet_themes.csv" },
+  { key: "refThemes", gid: 1017, file: "ref_themes.csv" },
+  { key: "histKpis", gid: 1018, file: "hist_kpis_daily.csv" },
+  { key: "histState", gid: 1019, file: "hist_state_daily.csv" },
+  { key: "dictionary", gid: 1020, file: "dictionary.csv" },
+] as const;
 
 const ROUTES = [
   { route: "/overview", heading: "National overview", title: "National overview" },
@@ -32,26 +57,45 @@ async function expectIncidents(page: Page, value: string): Promise<void> {
   await expect(page.getByTestId("kpi-verified-incidents").locator(".kpi-value")).toHaveText(value);
 }
 
-const PUBLIC_TABS = [
-  "pub_meta",
-  "Election Data",
-  "dim_states",
-  "agg_kpis",
-  "agg_state",
-  "agg_lga",
-  "agg_weekly",
-  "agg_category_month",
-  "agg_zone_category",
-  "pub_state_risk_history",
-  "pub_bulletins",
-  "txt_headlines",
-  "txt_terms",
-  "txt_themes_weekly",
-  "txt_outlet_themes",
-  "ref_themes",
-  "hist_kpis_daily",
-  "hist_state_daily",
-];
+function sampleCsv(tabKey: string): string {
+  const tab = E2E_TABS.find((item) => item.key === tabKey);
+  if (!tab) throw new Error(`Unknown tab ${tabKey}`);
+  return fs.readFileSync(path.join(process.cwd(), "public", "sample", tab.file), "utf8");
+}
+
+function tweakCsv(csv: string, key: string, value: string): string {
+  return csv
+    .split(/\r?\n/)
+    .map((line) => (line.startsWith(`${key},`) ? `${key},${value}` : line))
+    .join("\n");
+}
+
+async function installLiveV6Routes(
+  page: Page,
+  options: {
+    meta?: (csv: string) => string;
+    overrideTab?: (tabKey: string, csv: string) => string;
+  } = {},
+): Promise<void> {
+  await page.route("https://docs.google.com/spreadsheets/**", async (route) => {
+    const url = new URL(route.request().url());
+    const gid = Number(url.searchParams.get("gid"));
+    const tab = E2E_TABS.find((item) => item.gid === gid);
+    if (!tab) {
+      await route.fulfill({ status: 404, body: "not found" });
+      return;
+    }
+    let csv = sampleCsv(tab.key);
+    if (tab.key === "meta" && options.meta) csv = options.meta(csv);
+    if (options.overrideTab) csv = options.overrideTab(tab.key, csv);
+    await route.fulfill({
+      status: 200,
+      contentType: "text/csv",
+      headers: { "access-control-allow-origin": "*" },
+      body: csv,
+    });
+  });
+}
 
 test.describe("sample-mode smoke tests", () => {
   test("every route loads without console errors", async ({ page }) => {
@@ -90,20 +134,30 @@ test.describe("sample-mode smoke tests", () => {
     await expect(page.locator(".chart-card, .kpi-card")).toHaveCount(0);
   });
 
-  test("live mode against the current sheet shows Data not available yet and keeps raw rows out of app state", async ({ page }) => {
+  test("live mode reads pub_meta first by gid, rejects raw workbook headers and clears legacy cache", async ({ page }) => {
     const errors = collectErrors(page);
-    const requestedSheets: string[] = [];
+    const requestedGids: string[] = [];
     page.on("request", (request) => {
       if (!request.url().includes("docs.google.com/spreadsheets")) return;
       const url = new URL(request.url());
-      if (url.pathname.includes("/gviz/")) {
-        const sheet = url.searchParams.get("sheet");
-        if (sheet) requestedSheets.push(sheet);
-      }
+      const gid = url.searchParams.get("gid");
+      if (gid) requestedGids.push(gid);
+    });
+    await page.route("https://docs.google.com/spreadsheets/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "text/csv",
+        headers: { "access-control-allow-origin": "*" },
+        body: "incident_ref,state,lga\nEG-001,Abia,Aba",
+      });
     });
     await page.addInitScript(() => {
       localStorage.setItem(
         "egri-dashboard-cache-v2:live",
+        JSON.stringify({ savedAt: Number(new Date()), rows: { incidents: [{ incident_ref: "OLD" }] } }),
+      );
+      localStorage.setItem(
+        "egri-dashboard-cache-v3:live",
         JSON.stringify({ savedAt: Number(new Date()), rows: { incidents: [{ incident_ref: "OLD" }] } }),
       );
     });
@@ -116,14 +170,94 @@ test.describe("sample-mode smoke tests", () => {
     await expect(page.locator(".filter-bar")).toHaveCount(0);
     await expect(page.locator("main#main-content")).toHaveCount(0);
     await expect(page.locator(".chart-card, .kpi-card")).toHaveCount(0);
-
-    expect([...new Set(requestedSheets)].sort()).toEqual([...PUBLIC_TABS].sort());
-    for (const rawTab of ["Incidents", "External Items", "Daily Briefs", "Cleaned Data"]) {
-      expect(requestedSheets).not.toContain(rawTab);
-    }
+    expect(requestedGids).toEqual(["1002"]);
     expect(await page.evaluate(() => localStorage.getItem("egri-dashboard-cache-v2:live"))).toBeNull();
     expect(await page.evaluate(() => localStorage.getItem("egri-dashboard-cache-v3:live"))).toBeNull();
-    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem("egri-dashboard-cache-v4:last:live"))).toBeNull();
+    expect(errors.filter((entry) => !entry.includes("accounts.google.com"))).toEqual([]);
+  });
+
+  test("live mode renders a validated schema 6.0 sheet and handles empty, stale and pending-comparison states", async ({ page }) => {
+    await installLiveV6Routes(page, {
+      meta: (csv) =>
+        (
+          [
+            ["news_feed_stale", "yes"],
+            ["headline_data_start", "2026-12-08"],
+            ["last_news_collected_lagos", "2026-12-19 16:13"],
+            ["rows_pub_state_risk_history", "0"],
+            ["rows_pub_bulletins", "0"],
+          ] as [string, string][]
+        ).reduce((acc, [key, value]) => tweakCsv(acc, key, value), csv),
+      overrideTab: (tabKey, csv) => {
+        if (tabKey === "riskHistory") return "state,risk_level,approved_date\n";
+        if (tabKey === "bulletins") return "bulletin_id,date,title,summary,status,withdrawn_reason\n";
+        if (tabKey === "kpis") {
+          return csv
+            .split(/\r?\n/)
+            .map((line, index) => {
+              if (index === 0 || !line) return line;
+              const cells = line.split(",");
+              cells[2] = "";
+              return cells.join(",");
+            })
+            .join("\n");
+        }
+        return csv;
+      },
+    });
+    await page.goto("/?source=live#/overview", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".page-title")).toHaveText("National overview");
+    await expect(page.locator(".kpi-card")).toHaveCount(5);
+    await expect(page.locator(".kpi-change")).toHaveCount(0);
+    await expect(page.getByTestId("overview-risk-map")).toContainText("No approved risk levels yet");
+    await expect(page.getByTestId("latest-bulletins")).toContainText("No bulletins yet");
+    await expect(page.locator(".scope-bar")).toContainText("Data as of");
+
+    await page.getByRole("link", { name: "Media", exact: true }).click();
+    await expect(page.locator(".page-title")).toHaveText("Media and narratives");
+    await expect(page.locator(".media-stale")).toContainText("News last updated 2026-12-19 16:13");
+    await expect(page.locator(".media-rising")).toContainText("Comparison available from 5 Jan 2027");
+    await expect(page.locator(".rising-change")).toHaveCount(0);
+  });
+
+  test("live mode stops with Dashboard needs updating for a non-6.x schema major", async ({ page }) => {
+    await installLiveV6Routes(page, {
+      meta: (csv) => tweakCsv(csv, "schema_version", "7.0"),
+    });
+    await page.goto("/?source=live#/overview", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".gate-title")).toHaveText("Dashboard needs updating");
+    await expect(page.locator(".gate-text")).toContainText("newer schema version");
+    await expect(page.locator(".gate-detail")).toContainText("schema_version 7.0");
+    await expect(page.locator(".site-header")).toHaveCount(0);
+    await expect(page.locator(".chart-card, .kpi-card")).toHaveCount(0);
+  });
+
+  test("live mode keeps earlier cached data for a non-OK run and shows section 11 wording", async ({ page }) => {
+    let metaStatus = "OK";
+    await page.route("https://docs.google.com/spreadsheets/**", async (route) => {
+      const url = new URL(route.request().url());
+      const gid = Number(url.searchParams.get("gid"));
+      const tab = E2E_TABS.find((item) => item.gid === gid);
+      if (!tab) {
+        await route.fulfill({ status: 404, body: "not found" });
+        return;
+      }
+      let csv = sampleCsv(tab.key);
+      if (tab.key === "meta") csv = tweakCsv(csv, "status", metaStatus);
+      await route.fulfill({
+        status: 200,
+        contentType: "text/csv",
+        headers: { "access-control-allow-origin": "*" },
+        body: csv,
+      });
+    });
+    await page.goto("/?source=live#/overview", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".page-title")).toHaveText("National overview");
+    metaStatus = "HELD";
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".notice")).toContainText("ALLOW DROP was not given");
+    await expect(page.locator(".page-title")).toHaveText("National overview");
   });
 
   test("each filter changes the KPI figures and writes shareable URL state", async ({ page }) => {

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "public", "sample");
-const DATA_VERSION = "2026-12-19.1";
+const DATA_VERSION = "20261219-1632";
 const AS_OF = "2026-12-19";
 const START = "2026-06-29";
 const DAY = 86_400_000;
@@ -264,7 +264,7 @@ for (let w = 0; w < weeks.length; w += 1) {
       date_lagos: date,
       week_start: mondayOf(date),
       month: monthOf(date),
-      time_known: rand() < 0.82 ? "Yes" : "No",
+      time_known: rand() < 0.82 ? "yes" : "no",
       state,
       zone: zoneOf.get(state),
       lga,
@@ -656,6 +656,17 @@ for (let i = 0; i < 60; i += 1) {
   });
 }
 headlines.sort((a, b) => (a.published_date < b.published_date ? 1 : a.published_date > b.published_date ? -1 : 0));
+const seenUrls = new Set();
+for (const headline of headlines) {
+  let url = headline.url;
+  let suffix = 1;
+  while (seenUrls.has(url)) {
+    suffix += 1;
+    url = `${headline.url}-${suffix}`;
+  }
+  headline.url = url;
+  seenUrls.add(url);
+}
 
 const currentStart = addDays(AS_OF, -27);
 const priorStart = addDays(AS_OF, -55);
@@ -768,9 +779,17 @@ const kpiRows = [
       (row) => ["High", "Critical"].includes(row.risk_level) && row.approved_date >= addDays(AS_OF, -6),
     ).length,
   },
-].map((row) => ({ ...row, as_of: AS_OF }));
+  {
+    metric: "headlines_28d",
+    value: headlines.filter((h) => h.published_date >= addDays(AS_OF, -27) && h.published_date <= AS_OF).length,
+    change_7d:
+      headlines.filter((h) => h.published_date >= addDays(AS_OF, -6) && h.published_date <= AS_OF).length -
+      headlines.filter((h) => h.published_date >= addDays(AS_OF, -13) && h.published_date <= addDays(AS_OF, -7)).length,
+  },
+].map((row) => ({ ...row, as_of: `${AS_OF} 16:32` }));
 
-const meta = [
+const headlineWindowStart = addDays(AS_OF, -89);
+const metaBase = [
   ["status", "OK"],
   ["run_started_lagos", "2026-12-19 16:31"],
   ["run_finished_lagos", "2026-12-19 16:32"],
@@ -779,7 +798,157 @@ const meta = [
   ["last_news_collected_lagos", "2026-12-19 16:10"],
   ["minutes_since_last_news", "22"],
   ["notes", "Sample data only. Synthetic records for development and demonstration."],
+  ["schema_version", "6.0"],
+  ["spec_version", "v6"],
+  ["last_ok_data_version", DATA_VERSION],
+  ["checks_passed", "12 of 12"],
+  ["news_feed_stale", "no"],
+  ["allow_drop", "no"],
+  ["incident_series_start", START],
+  ["headline_window_start", headlineWindowStart],
+  ["headline_data_start", headlineWindowStart],
+  ["history_start", START],
+  ["timezone", "Africa/Lagos (UTC+1)"],
+  ["source", "EGRI Election Security Monitor"],
 ];
+
+const dictionaryRows = [];
+function dict(tab, column, type, nullable, key, meaning, example = "") {
+  dictionaryRows.push({
+    tab,
+    column,
+    meaning,
+    type,
+    nullable: nullable ? "yes" : "no",
+    example,
+    key: key ? "yes" : "no",
+  });
+}
+const COUNT_ZERO = "blank counts as 0";
+
+dict("README", "about", "string", false, false, "Short note about this dataset and when it was updated", "Sample data");
+dict("pub_meta", "key", "string", false, true, "Metadata key", "status");
+dict("pub_meta", "value", "string", false, false, "Metadata value", "OK");
+dict("Election Data", "incident_id", "string", false, true, "EGRI incident reference", "EGRI-261107-DEL-T003");
+dict("Election Data", "date_lagos", "date", false, false, "Incident date in Lagos time, YYYY-MM-DD", "2026-11-07");
+dict("Election Data", "week_start", "date", false, false, "Monday that starts the week, YYYY-MM-DD", "2026-11-02");
+dict("Election Data", "month", "month", false, false, "Month, YYYY-MM", "2026-11");
+dict("Election Data", "time_known", "enum: yes, no", false, false, "yes if the time of day is known", "yes");
+dict("Election Data", "state", "enum: 37 states", true, false, "Nigerian state; blank if not known", "Delta");
+dict("Election Data", "zone", "enum: 6 zones", true, false, "Geopolitical zone of the state", "South-South");
+dict("Election Data", "lga", "string", true, false, "Local government area; blank until 72 hours after the incident", "Oshimili South");
+dict("Election Data", "category", "string", false, false, "EGRI incident category", "Armed attack on campaign or rally");
+dict("Election Data", "category_group", "enum: Violence, Intimidation, Misconduct, Information, Other", false, false, "Category group", "Violence");
+dict("Election Data", "status", "enum: Corroborated, Confirmed, Resolved", false, false, "Verification status", "Confirmed");
+dict("Election Data", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "6");
+dict("Election Data", "confirmed_injuries", "integer", false, false, `Injuries confirmed by an authoritative source; ${COUNT_ZERO}`, "5");
+dict("Election Data", "data_version", "string", false, false, "Run that produced the row, YYYYMMDD-HHMM Lagos time", DATA_VERSION);
+dict("dim_states", "state", "enum: 37 states", false, true, "Nigerian state; blank if not known", "Abia");
+dict("dim_states", "zone", "enum: 6 zones", false, false, "Geopolitical zone of the state", "South-East");
+dict("agg_kpis", "metric", "string", false, true, "KPI name", "verified_incidents");
+dict("agg_kpis", "value", "number", false, false, "Value of the metric", "1");
+dict("agg_kpis", "change_7d", "number", true, false, "Value minus the value 7 days before today; blank until that row exists", "0");
+dict("agg_kpis", "as_of", "datetime", false, false, "Run time in Lagos time, YYYY-MM-DD HH:MM", `${AS_OF} 16:32`);
+dict("agg_state", "state", "enum: 37 states", false, true, "Nigerian state", "Abia");
+dict("agg_state", "zone", "enum: 6 zones", false, false, "Geopolitical zone of the state", "South-East");
+dict("agg_state", "risk_level", "enum: Not assessed, Low, Medium, Medium-High, High, Critical", false, false, "Analyst-approved risk level", "Not assessed");
+dict("agg_state", "risk_approved_date", "date", true, false, "Date a named analyst approved the risk level; blank if none", "2026-12-18");
+dict("agg_state", "verified_total", "integer", false, false, "Number of verified incidents", "0");
+dict("agg_state", "verified_30d", "integer", false, false, "Verified incidents in the last 30 days", "0");
+dict("agg_state", "verified_prior_30d", "integer", false, false, "Verified incidents in the 30 days before that", "0");
+dict("agg_state", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "0");
+dict("agg_state", "confirmed_injuries", "integer", false, false, `Injuries confirmed by an authoritative source; ${COUNT_ZERO}`, "0");
+dict("agg_state", "last_incident_date", "date", true, false, "Date of the latest verified incident", "2026-11-07");
+dict("agg_lga", "state", "enum: 37 states", false, true, "Nigerian state", "Delta");
+dict("agg_lga", "lga", "string", false, true, "Local government area; Not recorded if no public LGA", "Oshimili South");
+dict("agg_lga", "verified_total", "integer", false, false, "Number of verified incidents", "1");
+dict("agg_lga", "verified_30d", "integer", false, false, "Verified incidents in the last 30 days", "0");
+dict("agg_lga", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "6");
+dict("agg_weekly", "week_start", "date", false, true, "Monday that starts the week, YYYY-MM-DD", "2026-06-29");
+dict("agg_weekly", "verified_incidents", "integer", false, false, "Number of verified incidents", "0");
+dict("agg_weekly", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "0");
+dict("agg_weekly", "ma4", "number", false, false, "Average of verified incidents in this week and the 3 weeks before", "0.25");
+dict("agg_category_month", "month", "month", false, true, "Month, YYYY-MM", "2026-11");
+dict("agg_category_month", "category_group", "enum: Violence, Intimidation, Misconduct, Information, Other", false, true, "Category group", "Violence");
+dict("agg_category_month", "category", "string", false, true, "EGRI incident category", "Armed attack on campaign or rally");
+dict("agg_category_month", "verified_incidents", "integer", false, false, "Number of verified incidents", "1");
+dict("agg_category_month", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "6");
+dict("agg_zone_category", "zone", "enum: 6 zones", false, true, "Geopolitical zone of the state", "South-South");
+dict("agg_zone_category", "category_group", "enum: Violence, Intimidation, Misconduct, Information, Other", false, true, "Category group", "Violence");
+dict("agg_zone_category", "verified_incidents", "integer", false, false, "Number of verified incidents", "1");
+dict("pub_state_risk_history", "state", "enum: 37 states", false, true, "Nigerian state", "Delta");
+dict("pub_state_risk_history", "risk_level", "enum: Not assessed, Low, Medium, Medium-High, High, Critical", false, false, "Analyst-approved risk level", "High");
+dict("pub_state_risk_history", "approved_date", "date", false, true, "Date a named analyst approved the risk level", "2026-12-18");
+dict("pub_bulletins", "bulletin_id", "string", false, true, "EGRI bulletin reference", "B-0001");
+dict("pub_bulletins", "date", "date", false, false, "Date in Lagos time, YYYY-MM-DD", "2026-12-18");
+dict("pub_bulletins", "title", "string", false, false, "Title", "Weekly security update");
+dict("pub_bulletins", "summary", "string", true, false, "Short summary of the bulletin", "Short public summary");
+dict("pub_bulletins", "status", "enum: Published, Withdrawn", false, false, "Published or Withdrawn", "Published");
+dict("pub_bulletins", "withdrawn_reason", "string", true, false, "Reason a published bulletin was withdrawn", "");
+dict("txt_headlines", "published_date", "date", false, false, "Headline publication date in Lagos time", "2026-12-19");
+dict("txt_headlines", "outlet", "string", false, false, "News outlet", "Vanguard");
+dict("txt_headlines", "title", "string", false, false, "Title", "Election security update");
+dict("txt_headlines", "url", "url", false, true, "Link to the article", "https://example.org/article");
+dict("txt_headlines", "state", "enum: 37 states", true, false, "State named in the source record or headline", "Zamfara");
+dict("txt_headlines", "theme", "enum: ref_themes theme or Other", false, false, "First theme in ref_themes with a matching term, else Other", "Other");
+dict("txt_headlines", "data_version", "string", false, false, "Run that produced the row, YYYYMMDD-HHMM Lagos time", DATA_VERSION);
+dict("txt_terms", "term", "string", false, true, "Search term (whole word or phrase, case ignored)", "attack");
+dict("txt_terms", "theme", "enum: ref_themes theme or Other", false, false, "First theme in ref_themes with a matching term, else Other", "Violence");
+dict("txt_terms", "mentions_28d", "integer", false, false, "Headlines with the term in the last 28 days", "34");
+dict("txt_terms", "mentions_prior_28d", "integer", false, false, "Headlines with the term in the 28 days before that", "0");
+dict("txt_terms", "change", "integer", false, false, "mentions_28d minus mentions_prior_28d (a count)", "34");
+dict("txt_themes_weekly", "week_start", "date", false, true, "Monday that starts the week, YYYY-MM-DD", "2026-12-07");
+dict("txt_themes_weekly", "theme", "enum: ref_themes theme or Other", false, true, "First theme in ref_themes with a matching term, else Other", "INEC");
+dict("txt_themes_weekly", "headlines", "integer", false, false, "Number of headlines", "11");
+dict("txt_outlet_themes", "outlet", "string", false, true, "News outlet", "AllAfrica");
+dict("txt_outlet_themes", "theme", "enum: ref_themes theme or Other", false, true, "First theme in ref_themes with a matching term, else Other", "INEC");
+dict("txt_outlet_themes", "headlines_90d", "integer", false, false, "Headlines in the last 90 days", "1");
+dict("ref_themes", "theme", "enum: ref_themes theme or Other", false, true, "Theme name", "Violence");
+dict("ref_themes", "term", "string", false, true, "Search term (whole word or phrase, case ignored)", "attack");
+dict("hist_kpis_daily", "date", "date", false, true, "Date in Lagos time, YYYY-MM-DD", "2026-12-20");
+dict("hist_kpis_daily", "verified_incidents", "integer", false, false, "Number of verified incidents", "1");
+dict("hist_kpis_daily", "confirmed_deaths", "integer", false, false, `Deaths confirmed by an authoritative source; ${COUNT_ZERO}`, "6");
+dict("hist_kpis_daily", "confirmed_injuries", "integer", false, false, `Injuries confirmed by an authoritative source; ${COUNT_ZERO}`, "5");
+dict("hist_kpis_daily", "states_affected", "integer", false, false, "States with at least one verified incident", "1");
+dict("hist_kpis_daily", "high_critical_states", "integer", false, false, "States rated High or Critical", "0");
+dict("hist_state_daily", "date", "date", false, true, "Date in Lagos time, YYYY-MM-DD", "2026-12-20");
+dict("hist_state_daily", "state", "enum: 37 states", false, true, "Nigerian state", "Abia");
+dict("hist_state_daily", "risk_level", "enum: Not assessed, Low, Medium, Medium-High, High, Critical", false, false, "Analyst-approved risk level", "Not assessed");
+dict("hist_state_daily", "verified_total", "integer", false, false, "Number of verified incidents", "0");
+dict("DICTIONARY", "tab", "string", false, true, "Tab name in this file", "agg_state");
+dict("DICTIONARY", "column", "string", false, true, "Column name in that tab", "verified_30d");
+dict("DICTIONARY", "meaning", "string", false, false, "What the column holds", "Verified incidents in the last 30 days");
+dict("DICTIONARY", "type", "string", false, false, "Data type", "integer");
+dict("DICTIONARY", "nullable", "enum: yes, no", false, false, "yes if the cell can be blank", "no");
+dict("DICTIONARY", "example", "string", true, false, "A real value from this run, or a sample value", "1");
+dict("DICTIONARY", "key", "enum: yes, no", false, false, "yes if the column is part of the unique key of the tab", "no");
+
+if (dictionaryRows.length !== 96) throw new Error(`dictionary fixture mismatch: ${dictionaryRows.length}`);
+
+const rowCounts = {
+  rows_README: 3,
+  "rows_Election Data": incidents.length,
+  rows_dim_states: states.length,
+  rows_agg_kpis: kpiRows.length,
+  rows_agg_state: stateRows.length,
+  rows_agg_lga: lgaRows.length,
+  rows_agg_weekly: weeklyRows.length,
+  rows_agg_category_month: categoryMonthRows.length,
+  rows_agg_zone_category: zoneCategoryRows.length,
+  rows_pub_state_risk_history: riskHistory.length,
+  rows_pub_bulletins: bulletins.length,
+  rows_txt_headlines: headlines.length,
+  rows_txt_terms: termRows.length,
+  rows_txt_themes_weekly: themeWeeks.length,
+  rows_txt_outlet_themes: outletThemeRows.length,
+  rows_ref_themes: refThemeRows.length,
+  rows_hist_kpis_daily: histKpis.length,
+  rows_hist_state_daily: histState.length,
+  rows_DICTIONARY: dictionaryRows.length,
+};
+if (Object.keys(rowCounts).length !== 19) throw new Error("row count fixture mismatch");
+const meta = [...metaBase, ...Object.entries(rowCounts).map(([key, value]) => [key, String(value)])];
+if (meta.length !== 39) throw new Error(`pub_meta fixture mismatch: ${meta.length}`);
 
 function csv(rows, columns) {
   const escape = (value) => {
@@ -795,6 +964,15 @@ function write(name, rows, columns) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
+write(
+  "readme.csv",
+  [
+    { about: "Sample data for the EGRI Election Security Monitor dashboard. Synthetic records only." },
+    { about: "Generated for development and demonstration; not real incident figures." },
+    { about: `Sample as-of date ${AS_OF}; schema version 6.0.` },
+  ],
+  ["about"],
+);
 write(
   "pub_meta.csv",
   meta.map(([key, value]) => ({ key, value })),
@@ -856,6 +1034,7 @@ write("hist_kpis_daily.csv", histKpis, [
   "high_critical_states",
 ]);
 write("hist_state_daily.csv", histState, ["date", "state", "risk_level", "verified_total"]);
+write("dictionary.csv", dictionaryRows, ["tab", "column", "meaning", "type", "nullable", "example", "key"]);
 
 console.log(
   `[sample] done: ${incidents.length} incidents, ${headlines.length} headlines, ${fmtDay(AS_OF)} as-of.`,

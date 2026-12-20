@@ -20,7 +20,8 @@ describe("maps with no data", () => {
       selected: "",
     });
     expect(nationalRisk).toHaveLength(37);
-    expect(nationalRisk.every((item) => item.label.includes("Not assessed"))).toBe(true);
+    expect(nationalRisk.every((item) => item.label.endsWith("\n0"))).toBe(true);
+    expect(nationalRisk.every((item) => item.fill === "#E9ECF2")).toBe(true);
 
     const nationalCounts = nationalMapData({
       measure: "incidents",

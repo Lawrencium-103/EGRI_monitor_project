@@ -1,6 +1,6 @@
 import "echarts-wordcloud";
 import { CONFIG } from "../config";
-import { tabRows } from "../data/source";
+import { metaMap, tabRows } from "../data/source";
 import type { Row } from "../data/schema";
 import { filterHeadlines, resolvePeriod } from "../lib/filters";
 import {
@@ -10,10 +10,11 @@ import {
   risingTerms,
   themeWeeklySeries,
 } from "../lib/derive";
-import { formatDay, formatDayShort, normalizeDate } from "../lib/dates";
+import { addDays, formatDay, formatDayShort, normalizeDate } from "../lib/dates";
 import { COUNT_RAMP, signed, THEME_COLORS } from "../lib/format";
 import { FONT, tooltipBase } from "../charts/echarts";
 import { Card, ChartCard } from "../components/ChartCard";
+import { ScaleLegend, ScopeBar } from "../components/ui";
 import { firstTabError } from "./shared";
 import type { PageProps } from "./Overview";
 
@@ -126,6 +127,13 @@ function Sparkline({ values, max, theme }: { values: number[]; max: number; them
 
 export function MediaPage({ dataset, filters, asOf }: PageProps) {
   const range = resolvePeriod(filters, asOf);
+  const meta = metaMap(dataset);
+  const newsFeedStale = (meta.get("news_feed_stale") ?? "").trim().toLowerCase() === "yes";
+  const lastNewsCollected = (meta.get("last_news_collected_lagos") ?? "").trim();
+  const headlineDataStart = (meta.get("headline_data_start") ?? "").trim();
+  const comparisonDate =
+    headlineDataStart && /^\d{4}-\d{2}-\d{2}$/.test(headlineDataStart) ? addDays(headlineDataStart, 28) : "";
+  const comparisonAvailable = comparisonDate ? asOf >= comparisonDate : true;
   const headlines = tabRows(dataset, "headlines");
   const refThemes = tabRows(dataset, "refThemes");
   const termsAgg = tabRows(dataset, "terms");
@@ -204,8 +212,12 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
     : risingTerms(filteredHeadlines, refThemes, asOf);
   const risingTop = rising.slice(0, 7);
   const risingTable = {
-    columns: ["Term", "Change vs prior 4 weeks"],
-    rows: risingTop.map((item) => [item.term, signed(item.change ?? 0)]),
+    columns: ["Term", "Theme", "Last 28 days", "Prior 28 days", "Change"],
+    rows: risingTop.map((item) => {
+      const current = item.mentions;
+      const prior = Math.max(0, current - (item.change ?? 0));
+      return [item.term, item.theme, current, prior, signed(item.change ?? 0)];
+    }),
   };
 
   const timelineRows = defaultSheet
@@ -244,9 +256,19 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
     0,
     ...outletRows.flatMap((row) => MEDIA_THEMES.map((theme) => row.values[theme] ?? 0)),
   );
+  const outletGrandTotal = outletRows.reduce(
+    (sum, row) => sum + MEDIA_THEMES.reduce((inner, theme) => inner + (row.values[theme] ?? 0), 0),
+    0,
+  );
+  const outletColumnTotals = MEDIA_THEMES.map((theme) =>
+    outletRows.reduce((sum, row) => sum + (row.values[theme] ?? 0), 0),
+  );
   const outletSubtitle = defaultSheet ? "Last 90 days" : range.label;
+  const timelineFirst = timelineRows[0]?.week_start ?? "";
+  const timelineLast = timelineRows[timelineRows.length - 1]?.week_start ?? "";
 
   const latest = latestHeadlines(filteredHeadlines, 4);
+  const currentWindow = `vs prior 4 weeks (${formatDayShort(addDays(asOf, -27))}–${formatDayShort(asOf)} vs ${formatDayShort(addDays(asOf, -55))}–${formatDayShort(addDays(asOf, -28))})`;
 
   return (
     <>
@@ -258,6 +280,24 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
           </p>
         </div>
       </div>
+
+      {newsFeedStale && lastNewsCollected ? (
+        <p className="media-stale" role="status">
+          News last updated {lastNewsCollected}
+        </p>
+      ) : null}
+
+      <ScopeBar
+        filters={filters}
+        asOf={asOf}
+        periodNote={
+          defaultSheet
+            ? "terms use the sheet's 28-day aggregate; outlet coverage uses 90 days"
+            : "applies to recomputed terms, themes and headlines"
+        }
+        categoryNote="not applied to media"
+        statusNote="not applied to media"
+      />
 
       <div className="media-top">
         <ChartCard
@@ -271,22 +311,65 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
           emptyText="No headlines in this period"
           className="media-cloud"
           chartClassName="wordcloud-chart"
+          footer={
+            cloudTerms.length > 0 ? (
+              <>
+                <ul className="inline-legend" aria-label="Theme colours">
+                  {MEDIA_THEMES.map((theme) => (
+                    <li key={theme}>
+                      <span
+                        className="legend-dot"
+                        style={{ backgroundColor: THEME_COLORS[theme] ?? "#5B6477" }}
+                        aria-hidden="true"
+                      />
+                      {theme}
+                    </li>
+                  ))}
+                </ul>
+                <p className="card-note">
+                  {cloudTerms.length} matched terms from {defaultSheet ? "txt_terms" : "public headlines"} · larger font
+                  means more mentions.
+                </p>
+              </>
+            ) : null
+          }
         />
 
         <ChartCard
           title="Rising terms"
-          subtitle="vs prior 4 weeks"
+          subtitle={
+            comparisonAvailable
+              ? defaultSheet
+                ? "Last 28 days vs prior 28 days"
+                : range.label
+              : "Last 28 days · comparison pending"
+          }
           error={risingError}
-          table={risingTable}
-          emptyText="No rising terms in this period"
+          table={comparisonAvailable ? risingTable : null}
+          emptyText={
+            comparisonAvailable
+              ? "No rising terms in this period"
+              : `Comparison available from ${formatDay(comparisonDate)}`
+          }
           className="media-rising"
+          footer={
+            comparisonAvailable && risingTop.length > 0 ? (
+              <p className="card-note">{currentWindow}. Table view shows term, theme and both mention counts.</p>
+            ) : null
+          }
         >
-          {risingTop.length > 0 ? (
+          {comparisonAvailable && risingTop.length > 0 ? (
             <ul className="rising-list">
               {risingTop.map((item) => (
                 <li key={item.term}>
-                  <span className="rising-term">{item.term}</span>
-                  <span className="rising-change">{signed(item.change ?? 0)}</span>
+                  <span className="rising-term">
+                    {item.term}
+                    <span className="rising-theme">{item.theme}</span>
+                  </span>
+                  <span className="rising-change">
+                    {signed(item.change ?? 0)}
+                    <span className="rising-now">{item.mentions} now</span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -296,27 +379,42 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
 
       <ChartCard
         title="Themes over time"
-        subtitle="Headlines per week · same scale"
+        subtitle={`Headlines per week · shared scale 0–${timelineMax} · ${defaultSheet ? "sheet aggregate" : range.label}`}
         error={timelineError}
         table={timelineTable}
         emptyText="No headlines in this period"
         className="media-timeline"
+        footer={
+          timelineTotal > 0 && timelineFirst && timelineLast ? (
+            <p className="card-note">
+              {timelineRows.length} weeks from {formatDay(timelineFirst)} to {formatDay(timelineLast)} · every panel
+              uses the same vertical scale so heights are comparable across themes.
+            </p>
+          ) : null
+        }
       >
         {timelineTotal > 0 ? (
           <div className="spark-grid">
             {MEDIA_THEMES.map((theme) => {
               const values = timelineRows.map((row) => row.values[theme] ?? 0);
               const latestValue = values[values.length - 1] ?? 0;
+              const priorValue = values[values.length - 2] ?? 0;
+              const delta = latestValue - priorValue;
               return (
                 <figure
                   key={theme}
                   className="theme-spark"
                   role="img"
-                  aria-label={`${theme}: ${latestValue} headlines in the latest week; see View as table for weekly values`}
+                  aria-label={`${theme}: ${latestValue} headlines in the latest week, ${signed(delta)} vs the prior week; see View as table for weekly values`}
                 >
                   <figcaption>
                     <span className="theme-name">{theme}</span>
-                    <span className="theme-latest">{latestValue}</span>
+                    <span className="theme-latest">
+                      {latestValue}
+                      <span className={`theme-delta ${delta > 0 ? "change-up" : delta < 0 ? "change-down" : "change-flat"}`}>
+                        {signed(delta)}
+                      </span>
+                    </span>
                   </figcaption>
                   <Sparkline values={values} max={timelineMax} theme={theme} />
                 </figure>
@@ -335,41 +433,70 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
           ) : outletRows.length === 0 ? (
             <p className="inline-empty">No headlines in this period</p>
           ) : (
-            <div className="table-scroll heat-wrap">
-              <table className="heat-table outlet-table">
-                <caption className="sr-only">Headlines by outlet and theme, {outletSubtitle}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Outlet</th>
-                    {MEDIA_THEMES.map((theme) => (
-                      <th key={theme} scope="col">
-                        {theme}
+            <>
+              <div className="table-scroll heat-wrap">
+                <table className="heat-table outlet-table">
+                  <caption className="sr-only">Headlines by outlet and theme, {outletSubtitle}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Outlet</th>
+                      {MEDIA_THEMES.map((theme) => (
+                        <th key={theme} scope="col">
+                          {theme}
+                        </th>
+                      ))}
+                      <th scope="col" className="heat-total">
+                        Total
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {outletRows.map((row) => (
-                    <tr key={row.outlet}>
-                      <th scope="row">{row.outlet}</th>
-                      {MEDIA_THEMES.map((theme) => {
-                        const value = row.values[theme] ?? 0;
-                        const style = heatCell(value, outletMax);
-                        return (
-                          <td key={theme} style={{ backgroundColor: style.background, color: style.color }}>
-                            {value}
-                          </td>
-                        );
-                      })}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {outletRows.map((row) => {
+                      const rowTotal = MEDIA_THEMES.reduce((sum, theme) => sum + (row.values[theme] ?? 0), 0);
+                      return (
+                        <tr key={row.outlet}>
+                          <th scope="row">{row.outlet}</th>
+                          {MEDIA_THEMES.map((theme) => {
+                            const value = row.values[theme] ?? 0;
+                            const style = heatCell(value, outletMax);
+                            return (
+                              <td key={theme} style={{ backgroundColor: style.background, color: style.color }}>
+                                {value}
+                              </td>
+                            );
+                          })}
+                          <td className="heat-total">{rowTotal}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row">All outlets</th>
+                      {outletColumnTotals.map((total, index) => (
+                        <td key={MEDIA_THEMES[index] ?? index} className="heat-foot">
+                          {total}
+                        </td>
+                      ))}
+                      <td className="heat-foot heat-total">{outletGrandTotal}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <ScaleLegend label="Cell shading: headlines" max={`0 → ${outletMax}`} />
+            </>
           )}
         </Card>
 
-        <Card title="Latest headlines" subtitle="Original articles" className="media-latest">
+        <Card
+          title="Latest headlines"
+          subtitle={
+            latest.length > 0
+              ? `${latest.length} of ${filteredHeadlines.length} in scope · newest first`
+              : "Original articles"
+          }
+          className="media-latest"
+        >
           {latestError ? (
             <p className="card-state" role="status">
               Data temporarily unavailable
@@ -377,33 +504,40 @@ export function MediaPage({ dataset, filters, asOf }: PageProps) {
           ) : latest.length === 0 ? (
             <p className="inline-empty">No headlines in this period.</p>
           ) : (
-            <ul className="headline-list">
-              {latest.map((row, index) => {
-                const url = isSafeHttpUrl(row.url) ? row.url : "";
-                const date = normalizeDate(row.published_date);
-                return (
-                  <li key={`${String(row.url)}-${index}`} className="headline-item">
-                    {url ? (
-                      <a className="headline-title" href={url} target="_blank" rel="noopener noreferrer">
-                        {String(row.title)}
-                      </a>
-                    ) : (
-                      <span className="headline-title">{String(row.title)}</span>
-                    )}
-                    <p className="headline-meta">
-                      {row.outlet ? `${String(row.outlet)} · ` : ""}
-                      {date ? formatDayShort(date) : ""}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <ul className="headline-list">
+                {latest.map((row, index) => {
+                  const url = isSafeHttpUrl(row.url) ? row.url : "";
+                  const date = normalizeDate(row.published_date);
+                  const theme = String(row.theme ?? "").trim();
+                  return (
+                    <li key={`${String(row.url)}-${index}`} className="headline-item">
+                      {url ? (
+                        <a className="headline-title" href={url} target="_blank" rel="noopener noreferrer">
+                          {String(row.title)}
+                        </a>
+                      ) : (
+                        <span className="headline-title">{String(row.title)}</span>
+                      )}
+                      <p className="headline-meta">
+                        {row.outlet ? `${String(row.outlet)} · ` : ""}
+                        {date ? formatDayShort(date) : ""}
+                        {theme ? ` · ${theme}` : ""}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="card-note">Links open the original article in a new tab.</p>
+            </>
           )}
         </Card>
       </div>
 
       <p className="media-note">
-        Media figures are computed from public headlines collected since {formatDay(CONFIG.sampleSince)}.
+        Media figures are computed from public headlines collected since {formatDay(CONFIG.sampleSince)}. The sheet’s
+        aggregate tabs cover the last 28 days for terms and the last 90 days for outlet coverage; changing Period,
+        Geography, Category or Status recomputes from headlines where applicable.
       </p>
     </>
   );

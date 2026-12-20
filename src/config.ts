@@ -1,5 +1,7 @@
 export const CONFIG = {
   sheetId: "1eyJxC8BqfKKeF0YxNr0-dK7fmeWyim3UjEJq48JWmTo",
+  publishedCsvBase:
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vS0RhKsZhElBUnZjibBhIsB0LD95VrTm13hkkseJPUe_6yJL3fd_dCjX1r4obA5InCyq07hTVJpeDsS/pub",
   apiKey: import.meta.env.VITE_SHEETS_API_KEY ?? "",
   refreshMinutes: 15,
   staleAfterMinutes: 180,

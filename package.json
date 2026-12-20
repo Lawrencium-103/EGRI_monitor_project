@@ -1,7 +1,7 @@
 {
   "name": "egri-election-security-dashboard",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.4.0",
   "type": "module",
   "description": "EGRI Election Security Dashboard - public, read-only dashboard for verified election-security incidents in Nigeria.",
   "author": "Lawrence Oladeji (https://github.com/Lawrencium-103)",

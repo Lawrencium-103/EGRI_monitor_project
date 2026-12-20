@@ -3,7 +3,7 @@ import { CONFIG } from "../config";
 import { tabRows } from "../data/source";
 import type { Row } from "../data/schema";
 import { filterIncidents, resolvePeriod } from "../lib/filters";
-import { addDays } from "../lib/dates";
+import { addDays, formatDay } from "../lib/dates";
 import {
   incidentsForScope,
   lgaSeries,
@@ -33,7 +33,7 @@ import {
 } from "../charts/maps";
 import { Card, ChartCard, DataTable } from "../components/ChartCard";
 import { EChart } from "../components/EChart";
-import { MapLegend, PillBars, RiskPill, StateJumpSelect, ToggleGroup } from "../components/ui";
+import { MapLegend, PillBars, RiskPill, ScopeBar, StateJumpSelect, ToggleGroup } from "../components/ui";
 import { firstTabError } from "./shared";
 import type { PageProps } from "./Overview";
 
@@ -62,6 +62,7 @@ function inLast30(row: Row, asOf: string): boolean {
 export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps) {
   const incidents = tabRows(dataset, "incidents");
   const stateAgg = tabRows(dataset, "stateAgg");
+  const riskHistory = tabRows(dataset, "riskHistory");
   const incidentsError = firstTabError(dataset, ["incidents"]);
   const stateAggError = firstTabError(dataset, ["stateAgg"]);
   const range = resolvePeriod(filters, asOf);
@@ -191,11 +192,16 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
 
   const scope = stateScope(filters);
   const rankingBase = stateRanking(sinceRows, stateAgg, asOf, scope);
+  const selectedRank = selected ? rankingBase.findIndex((row) => row.state === selected) + 1 : 0;
+  const [showAllRanking, setShowAllRanking] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({
     key: "verified",
     dir: "desc",
   });
-  const sortedRanking = sortStateRanking(rankingBase, sort.key, sort.dir).slice(0, 10);
+  const sortedRanking = sortStateRanking(rankingBase, sort.key, sort.dir).slice(
+    0,
+    showAllRanking ? rankingBase.length : 10,
+  );
   const toggleSort = (key: SortKey) => {
     setSort((previous) => {
       if (previous.key === key) return { key, dir: previous.dir === "asc" ? "desc" : "asc" };
@@ -262,8 +268,13 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
     muted: row.key === "__notrecorded__",
   }));
   const lgaBarsTable = {
-    columns: ["LGA", "Verified incidents", "Confirmed deaths"],
-    rows: lgaRows.map((row) => [row.lga, row.incidents, row.deaths]),
+    columns: ["LGA", "Verified incidents", "Share", "Confirmed deaths"],
+    rows: lgaRows.map((row) => [
+      row.lga,
+      row.incidents,
+      selectedSinceRows.length > 0 ? `${Math.round((row.incidents / selectedSinceRows.length) * 100)}%` : "0%",
+      row.deaths,
+    ]),
   };
 
   const selectedInfo = selected ? infos.get(selected) : undefined;
@@ -286,6 +297,14 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
         </div>
         <p className="page-note">Click a state to drill down</p>
       </div>
+
+      <ScopeBar
+        filters={filters}
+        asOf={asOf}
+        periodNote="applies to national incident and death maps"
+        categoryNote="applies to incident counts"
+        statusNote="applies to incident counts"
+      />
 
       <div className="states-top">
         <ChartCard
@@ -313,15 +332,20 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
             />
           }
           footer={
-            <div className="map-foot">
-              <MapLegend items={legendItems} />
-              <StateJumpSelect
-                value={selected}
-                onChange={onSelectState}
-                label="Select a state"
-                placeholder="Select a state…"
-              />
-            </div>
+            <>
+              <div className="map-foot">
+                <MapLegend items={legendItems} />
+                <StateJumpSelect
+                  value={selected}
+                  onChange={onSelectState}
+                  label="Select a state"
+                  placeholder="Select a state…"
+                />
+              </div>
+              {riskHistory.length === 0 && !firstTabError(dataset, ["riskHistory"]) ? (
+                <p className="card-note card-empty-note">No approved risk levels yet.</p>
+              ) : null}
+            </>
           }
         />
 
@@ -336,6 +360,12 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
                   </div>
                   <p className="state-sub">
                     {selectedZone} · {totalLgas > 0 ? `${totalLgas} LGAs` : "LGAs loading…"}
+                    {selectedRank > 0 ? ` · Rank ${selectedRank} of ${rankingBase.length}` : ""}
+                  </p>
+                  <p className="state-meta">
+                    {selectedInfo?.riskApproved ? `Risk approved ${formatDay(selectedInfo.riskApproved)}` : "Risk date not recorded"}
+                    {" · "}
+                    {selectedInfo?.lastIncident ? `Last incident ${formatDay(selectedInfo.lastIncident)}` : "No incident recorded"}
                   </p>
                 </>
               ) : (
@@ -360,9 +390,9 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
                     Data temporarily unavailable
                   </p>
                 ) : lgaLoading ? (
-                  <p className="card-state" aria-live="polite">
-                    Loading LGA boundaries…
-                  </p>
+                  <div className="skeleton-block" aria-live="polite">
+                    <span className="sr-only">Loading LGA boundaries…</span>
+                  </div>
                 ) : lgaError ? (
                   <p className="card-state" role="status">
                     LGA boundaries could not be loaded
@@ -390,6 +420,10 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
                       </button>
                     </div>
                     <p className="lga-caption">Verified incidents since 1 Jul</p>
+                    <p className="lga-note">
+                      LGAs are published 72 hours after an incident unless hidden for safety. “Not recorded” incidents
+                      stay in state totals but cannot be mapped.
+                    </p>
                   </>
                 ) : null}
               </div>
@@ -397,7 +431,7 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
               <dl className="state-stats">
                 <div className="state-stat">
                   <dd className="stat-value">{number(selectedVerified)}</dd>
-                  <dt className="stat-label">Verified</dt>
+                  <dt className="stat-label">Verified since 1 Jul</dt>
                 </div>
                 <div className="state-stat">
                   <dd className="stat-value">{number(selectedLast30)}</dd>
@@ -415,6 +449,9 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
                   <dt className="stat-label">LGAs affected</dt>
                 </div>
               </dl>
+              <p className="card-note state-stats-note">
+                State drill-down uses the full window since 1 Jul 2026 with the current Category and Status filters.
+              </p>
             </>
           )}
         </section>
@@ -423,25 +460,44 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
       <div className="states-lower">
         <ChartCard
           title="LGAs in the selected state"
-          subtitle={selected ? "Since 1 Jul · Verified" : undefined}
+          subtitle={selected ? "Full window · Since 1 Jul · Verified" : undefined}
           error={lgaBarsError}
           isLoading={lgaBarsLoading}
           table={selected && lgaResult ? lgaBarsTable : null}
           emptyText="No verified incidents in this period"
           className="states-lgas"
+          footer={
+            selected && lgaResult && lgaResult.rows.length > 0 ? (
+              <p className="card-note">
+                Shares use {selectedSinceRows.length} verified incidents with a recorded or unrecorded LGA.
+              </p>
+            ) : null
+          }
         >
           {!selected ? (
             <p className="inline-empty">Select a state to see its LGAs.</p>
           ) : lgaResult && lgaResult.rows.length > 0 ? (
-            <PillBars items={lgaBarItems} />
+            <PillBars items={lgaBarItems} total={selectedSinceRows.length} />
           ) : null}
         </ChartCard>
 
         <Card
           title="State ranking"
-          subtitle={`Top ${Math.min(10, scope.length)} of ${scope.length} · Since 1 Jul`}
+          subtitle={`${Math.min(showAllRanking ? scope.length : 10, scope.length)} of ${scope.length} · Full window since 1 Jul · Verified`}
           className="states-ranking"
           testId="state-ranking"
+          right={
+            rankingBase.length > 10 ? (
+              <button
+                type="button"
+                className="link-btn table-toggle"
+                aria-pressed={showAllRanking}
+                onClick={() => setShowAllRanking((value) => !value)}
+              >
+                {showAllRanking ? "Show top 10" : `Show all ${rankingBase.length}`}
+              </button>
+            ) : null
+          }
         >
           {incidentsError || stateAggError ? (
             <p className="card-state" role="status">
@@ -503,20 +559,29 @@ export function StatesPage({ dataset, filters, asOf, onSelectState }: PageProps)
 
         <ChartCard
           title="By zone"
-          subtitle="Since 1 Jul · Verified"
+          subtitle="Full window · Since 1 Jul · Verified"
           error={incidentsError}
           table={
             hasZoneData
               ? {
-                  columns: ["Zone", "Verified incidents"],
-                  rows: zoneRows.map((row) => [row.zone, row.count]),
+                  columns: ["Zone", "Verified incidents", "Share"],
+                  rows: zoneRows.map((row) => [
+                    row.zone,
+                    row.count,
+                    sinceRows.length > 0 ? `${Math.round((row.count / sinceRows.length) * 100)}%` : "0%",
+                  ]),
                 }
               : null
           }
           emptyText="No verified incidents in this period"
           className="states-zones"
+          footer={
+            hasZoneData ? (
+              <p className="card-note">Shares of {sinceRows.length} verified incidents since 1 Jul 2026.</p>
+            ) : null
+          }
         >
-          {zoneItems.length > 0 ? <PillBars items={zoneItems} /> : null}
+          {zoneItems.length > 0 ? <PillBars items={zoneItems} total={sinceRows.length} /> : null}
         </ChartCard>
       </div>
 

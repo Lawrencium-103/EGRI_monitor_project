@@ -48,7 +48,7 @@ It is built as production-grade public infrastructure, not a prototype:
 - **Designed for public trust.** No login, no backend, no cookies, no analytics, and no third-party trackers. The dashboard is a static site that only reads a public Google Sheet.
 - **Accessible and responsive.** Every chart has a table alternative, maps have keyboard controls, and the layout is verified from 360px phones to 2560px displays.
 - **Resilient under failure.** Each data tab is validated independently, the last good rows are cached per tab, and an unavailable live schema shows a clear gate instead of unverified figures.
-- **Engineered to ship.** Strict TypeScript, zero-warning ESLint, 47 unit tests, 8 end-to-end tests, self-checking screenshot captures, and a ready GitHub Pages workflow.
+- **Engineered to ship.** Strict TypeScript, zero-warning ESLint, 59 unit tests, 11 end-to-end tests, self-checking screenshot captures, and a ready GitHub Pages workflow.
 
 ## Screenshots
 
@@ -66,7 +66,7 @@ It is built as production-grade public infrastructure, not a prototype:
       <br /><strong>States &amp; LGAs</strong> — national risk map and real LGA drill-down.
     </td>
     <td width="50%">
-      <img src="screenshots/patterns-1440.png" alt="Patterns page with category radial bars, monthly category mix, zone heat table and concentration gauges" />
+      <img src="screenshots/patterns-1440.png" alt="Patterns page with category donut, monthly category mix, zone heat table with totals and concentration measures" />
       <br /><strong>Patterns</strong> — category, zone, concentration and confirmed-death analysis.
     </td>
   </tr>
@@ -101,17 +101,21 @@ It is built as production-grade public infrastructure, not a prototype:
 | **Patterns** | What kinds of incidents dominate, how has the mix changed by month, which zones drive each category, and where is violence concentrated? |
 | **Trends** | How are incidents evolving week by week? Includes an OLS linear fit with a 95% prediction band, cumulative totals, days before the presidential poll, biggest 30-day increases and a 4-week moving average. |
 | **Media** | What narratives are public headlines amplifying? Theme-coloured word cloud, rising terms, theme trends, outlet coverage and links to original reporting. |
-| **Method** | How are figures produced? Approved and withdrawn bulletins, definitions, sources, known gaps, CSV downloads and correction contact. |
+| **Method** | How are figures produced? Approved and withdrawn bulletins with summaries, definitions, snapshot metadata, sources, known gaps, a filter-scope table, CSV downloads and correction contact. |
 
 All views share a persistent filter bar: **Period** (7 days, 30 days, 90 days, Since 1 Jul 2026, custom range), **Geography** (Nigeria, zone or state), **Category group**, and **Status** (**Verified** = all already-verified rows; **Confirmed only** = `Confirmed` or `Resolved`). Filter state is written to the URL hash (`status=verified|confirmed`) so any view can be shared. Every map, chart and table is keyboard reachable, and every chart offers a **View as table** toggle. Category charts use `category_group` as the main label; detailed categories are shown in tables.
+
+Page navigation sits inside the navy masthead as a horizontal tab row (the same pattern as the design reference, so full page width stays free for maps, tables and time series). Every page also opens with a compact **scope bar** stating Geography, Period (with exact dates), Category, Status, data-as-of date and, on incident views, the number of verified incidents in scope. Where a view intentionally ignores a filter, the scope bar and Method page say so explicitly.
+
+The first load shows a branded full-screen loading state (EGRI mark, progress rule and processing stages) followed by skeleton placeholders inside cards while boundaries load; reduced-motion users get a static version. KPI cards include 14-day sparklines, and each chart states its unit, window, denominators and rounding so no figure has to be taken on trust.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    SHEET["Public Google Sheet<br/>EGRI Election Data"] -->|"Read-only GET<br/>gviz CSV or Sheets API v4"| ADAPTER["src/data/adapters.ts"]
+    SHEET["Public Google Sheet<br/>EGRI Election Data"] -->|"Read-only GET<br/>Publish-to-web CSV by gid (optional Sheets API fallback)"| ADAPTER["src/data/adapters.ts"]
     SAMPLE["Deterministic synthetic CSVs<br/>public/sample/"] --> ADAPTER
-    ADAPTER --> SCHEMA["src/data/schema.ts<br/>18-tab allowlist, header/schema validation, types"]
+    ADAPTER --> SCHEMA["src/data/schema.ts<br/>20-tab schema 6.0, DICTIONARY + rows_<tab> validation"]
     SCHEMA --> SOURCE["src/data/source.ts<br/>per-tab results, refresh, stale status"]
     SOURCE -.->|"last-good cache"| CACHE[("localStorage")]
     SOURCE --> ANALYTICS["src/lib/*<br/>filters, KPIs, LGA joins, OLS, geo"]
@@ -122,13 +126,13 @@ flowchart LR
 ### Data integrity and resilience
 
 - **Read-only by design.** The dashboard never writes to the sheet and requires no backend, credentials, or login.
-- **Strict 18-tab public allowlist.** The loader requests only the 18 tabs in [`src/data/schema.ts`](src/data/schema.ts). Raw operational tabs (`Incidents`, `External Items`, `Daily Briefs`, `Cleaned Data`) are never requested, read, or used to compute dashboard values.
-- **Header validation and warnings.** After each load, the received header is compared with that tab's schema. Missing required columns — or a raw-workbook header returned by gviz — reject the tab, discard its rows, and log a warning with the tab name plus the columns received and expected.
-- **`pub_meta` controls the page.** If `pub_meta` is missing or invalid and no valid cached copy exists, the dashboard shows the full **Data not available yet** state with a Retry button. It draws no charts or numbers, shows no header, and shows no Updated time.
-- **Per-card failure states.** If any other tab is missing or rejected, only the cards that use it show **Data temporarily unavailable**; the rest of the dashboard keeps working.
+- **Schema 6.0 published-CSV loader.** The default live source is the sheet's public **Publish to web** CSV link (`publishedCsvBase`), requested per tab by fixed sheet id (`gid` 1001–1020) with `credentials: "omit"`. An optional Sheets API v4 adapter is used when `VITE_SHEETS_API_KEY` is set; gviz is the last fallback. Raw workbook tabs are never requested or accepted.
+- **`pub_meta` first.** The loader reads `pub_meta` before anything else. Only `status=OK` new data is rendered; `RUNNING`, `HELD` and `FAILED` keep the last cached data and show the section 11 wording. Any schema major other than 6 stops with **Dashboard needs updating**. `data_version` is the cache key, and a partially refreshed load with mismatched `data_version` values retries once after 60 seconds.
+- **DICTIONARY and row-count validation.** `DICTIONARY` (96 entries) is the authority for every tab's column names, types, nullable rules, key columns and "blank counts as 0" rules. Every tab is checked against `pub_meta` `rows_<tab>` counts and key uniqueness; any mismatch rejects that tab and discards its rows. Blank cells are null (never zero) unless DICTIONARY says otherwise; dates, months and datetimes are strict Lagos local text.
+- **Real-state handling.** Empty `pub_state_risk_history` shows **No approved risk levels yet**; empty `pub_bulletins` shows **No bulletins yet**; blank `change_7d` hides the change; `news_feed_stale=yes` shows **News last updated {last_news_collected_lagos}** on Media; before `headline_data_start + 28 days` rising arrows are hidden and **Comparison available from 5 Jan 2027** is shown.
+- **Per-card failure states.** If a tab other than `pub_meta` fails validation, only the cards that use it show **Data temporarily unavailable**; the rest of the dashboard keeps working.
 - **Reader-controlled Status filter.** `Election Data` is already verified-only. **Verified** shows every sheet row; **Confirmed only** narrows to `Confirmed` or `Resolved`. The browser never decides what counts as verified and never filters by `dup_of` or `urgency`.
 - **Confirmed-only casualty figures.** Deaths always use `confirmed_deaths`; reported figures are never used.
-- **Per-tab last-good cache.** A failed refresh preserves the last successful rows for that tab while successful tabs update. The cache is written only when `pub_meta` is valid and `pub_meta.status` is `OK`; legacy v1/v2 caches are cleared automatically.
 - **One-way external links.** Media headlines link to original reporting with `rel="noopener noreferrer"`.
 
 ### Geospatial and analytical depth
@@ -136,6 +140,7 @@ flowchart LR
 - State and LGA choropleths built from simplified **GRID3 Nigeria** boundaries (CC BY 4.0), with label anchors computed using polylabel and a deterministic collision pass for dense LGA clusters.
 - The 393 KB LGA boundary file loads only on the **States & LGAs** page; it is never fetched for Overview, Patterns, Trends, Media or Method.
 - Browser analytics include state/LGA joins, period-over-period changes, OLS regression with a 95% prediction band, polling-date buckets, moving averages, term/theme aggregation, and CSV export of filtered incidents.
+- Analyst-facing detail is built into every visual: KPI sparklines and prior-period comparisons, shares and denominators alongside counts, heat-table row/column totals and shading legends, OLS slope/R²/sample size with a prediction-band legend, 28-day rising-term counts, outlet totals, shared-scale sparkline notes, and Method definitions/filter-scope documentation.
 - Media views recompute from filtered headline rows whenever period or geography changes, while using pre-aggregated tabs on the default 30-day Nigeria path.
 
 ### Accessibility and performance
@@ -149,39 +154,39 @@ flowchart LR
 
 - Static site deployed to GitHub Pages; no server, database, session, or write path.
 - Optional `VITE_SHEETS_API_KEY` is a **referrer-restricted browser key**, expected to be visible in the client bundle. Use application and API restrictions; never ship an unrestricted key or service-account credential.
+- CSP `connect-src` allows only self, `docs.google.com`, `sheets.googleapis.com` and `*.googleusercontent.com` (the published-CSV redirect host).
 - No analytics, cookies, trackers, or third-party runtime scripts beyond Google Fonts and the read-only Google data endpoints.
 - Local live data is never committed. The repository contains synthetic fixtures only.
 
 ## Project status
 
-**Strict live mode is ready, but the public workbook does not yet publish the 18 required dashboard tabs. Live mode therefore shows `Data not available yet`; sample mode is complete and fully functional.**
+**Live mode works against the published schema 6.0 sheet: 20 of 20 tabs validate via Publish-to-web CSV links. Sample mode remains complete and fully functional.**
 
 | Area | Status |
 |---|---|
 | Six dashboard views, routing, filters, CSV export | Complete |
-| Strict 18-tab public loader with header validation and raw-header rejection | Complete |
-| `pub_meta` gate, per-card missing-tab states, valid-status-only cache | Complete |
-| Sample mode with deterministic synthetic data | Complete and fully functional |
-| Unit tests | **47 passing** |
-| End-to-end tests | **8 passing** |
+| Schema 6.0 loader: gid fetch, `pub_meta` first, DICTIONARY + `rows_<tab>` validation | Complete |
+| `pub_meta` status/version rules, `data_version` cache key, mismatch retry | Complete |
+| Sample mode with deterministic synthetic schema 6.0 fixtures (DICTIONARY + 39 pub_meta keys) | Complete and fully functional |
+| Unit tests | **59 passing** |
+| End-to-end tests | **11 passing** |
 | Typecheck, ESLint (zero warnings), production build | Passing |
 | Screenshot capture | **14 captures** — every page at 1440 and 390 |
 | GitHub Pages workflow | Ready; activate after the initial push |
-| Live Google Sheet | **Not ready — 0 of 18 public tabs valid; `Data not available yet` gate shown** |
+| Live Google Sheet | **20 of 20 public tabs valid — schema 6.0, status OK** |
 
-### Live sheet status — checked 19 December 2026
+### Live sheet status — checked 20 December 2026
 
-The public **EGRI Election Data** workbook (`1eyJxC8BqfKKeF0YxNr0-dK7fmeWyim3UjEJq48JWmTo`) is readable with no login, but it currently exposes four raw operational tabs (`Incidents`, `External Items`, `Daily Briefs`, `Cleaned Data`) instead of the 18 public dashboard tabs.
+`npm run live-check` uses the same Publish-to-web CSV base URL as the app:
 
-Google's gviz CSV endpoint silently returns the first sheet tab when a requested tab name does not exist. Every request for `pub_meta`, `Election Data`, `agg_kpis`, and the other public tabs therefore comes back with the raw `Incidents` header (`incident_ref, state, lga, category, status, urgency, reported_deaths, ...`). The loader rejects each response because:
+- Method that worked: `published-csv` (`https://docs.google.com/spreadsheets/d/e/2PACX-1vS0RhKsZhElBUnZjibBhIsB0LD95VrTm13hkkseJPUe_6yJL3fd_dCjX1r4obA5InCyq07hTVJpeDsS/pub?gid={1001–1020}&single=true&output=csv`)
+- `schema_version`: `6.0`, `status`: `OK`, `data_version`: `20261220-1237`
+- DICTIONARY validation: OK — 96 entries
+- **20 of 20 public tabs valid**: README, `pub_meta` (39 keys), `Election Data` (1), `dim_states` (37), `agg_kpis` (6), `agg_state` (37), `agg_lga` (1), `agg_weekly` (25), `agg_category_month` (1), `agg_zone_category` (1), `pub_state_risk_history` (0), `pub_bulletins` (0), `txt_headlines` (581), `txt_terms` (30), `txt_themes_weekly` (10), `txt_outlet_themes` (46), `ref_themes` (30), `hist_kpis_daily` (1), `hist_state_daily` (37), `DICTIONARY` (96).
 
-- `pub_meta` requires `key, value`, not the raw incident columns.
-- The raw header contains blocked markers such as `incident_ref`, `urgency`, `reported_deaths`, `dup_of`, and `description`.
-- Every public tab's required columns are missing from the returned header.
+Today's real state is handled explicitly: one verified incident (Delta), 6 confirmed deaths, 5 confirmed injuries, all risk levels Not assessed, empty bulletins and risk history, blank `change_7d` hidden, `news_feed_stale=yes` notice on Media, and pending 28-day comparison from 5 Jan 2027.
 
-`npm run live-check` reports **0 of 18 public tabs valid, 18 rejected**. In live mode the dashboard shows the full **Data not available yet** state with a Retry button, no charts or numbers, no Updated time, and no cache entry.
-
-The stricter public contract remains: `pub_meta`, `Election Data`, `dim_states`, `agg_kpis`, `agg_state`, `agg_lga`, `agg_weekly`, `agg_category_month`, `agg_zone_category`, `pub_state_risk_history`, `pub_bulletins`, `txt_headlines`, `txt_terms`, `txt_themes_weekly`, `txt_outlet_themes`, `ref_themes`, `hist_kpis_daily`, `hist_state_daily`. Exact columns are defined in [`src/data/schema.ts`](src/data/schema.ts) and [`BUILD_PROMPT.md`](BUILD_PROMPT.md). When EGRI publishes those tabs, the loader will validate and display them without code changes.
+Contract and publish specification are saved in [`docs/schema-contract.pdf`](docs/schema-contract.pdf) and [`docs/data-publish-spec-v6.pdf`](docs/data-publish-spec-v6.pdf).
 
 ## Quick start
 
@@ -194,11 +199,11 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173/?source=sample#/overview>. Development uses sample data by default because `.env.development` contains `VITE_DATA_SOURCE=sample`; sample mode can also be forced with `?source=sample` or `#/overview?source=sample`. To view live mode directly, open <http://localhost:5173/?source=live#/overview>; it currently shows **Data not available yet** until EGRI publishes the 18 public tabs.
+Open <http://localhost:5173/?source=sample#/overview>. Development uses sample data by default because `.env.development` contains `VITE_DATA_SOURCE=sample`; sample mode can also be forced with `?source=sample` or `#/overview?source=sample`. To view the live sheet, open <http://localhost:5173/?source=live#/overview>.
 
 ```powershell
-npm run check       # typecheck + lint + 47 unit tests + production build
-npm run e2e         # 8 Playwright sample-mode and live-gate tests
+npm run check       # typecheck + lint + 59 unit tests + production build
+npm run e2e         # 11 Playwright sample-mode and live-loader tests
 npm run screenshots # capture every page at 1440px and 390px into screenshots/
 npm run build       # production build in dist/
 npm run preview     # preview the production build
@@ -208,9 +213,9 @@ Maintenance scripts:
 
 ```powershell
 npm run boundaries  # re-download and simplify GRID3 boundaries (network required)
-npm run sample      # regenerate deterministic synthetic fixtures
+npm run sample      # regenerate deterministic synthetic schema 6.0 fixtures
 npm run assets      # regenerate logo.svg, favicon.svg, CNAME and og.png
-npm run live-check  # validate the 18 public tabs and reject raw-workbook headers
+npm run live-check  # schema/status/version + rows vs pub_meta + DICTIONARY validation
 ```
 
 If Playwright's bundled browser is not installed, run `npx playwright install chromium`. The project's scripts can also fall back to an already-installed Chromium build in the Playwright cache.
@@ -221,8 +226,9 @@ All site settings live in [`src/config.ts`](src/config.ts):
 
 | Setting | Purpose |
 |---|---|
-| `sheetId` | Public **EGRI Election Data** Google Sheet ID. Change it here to point at another sheet. |
-| `apiKey` | Optional Sheets API v4 key from `VITE_SHEETS_API_KEY`. Empty uses gviz CSV. |
+| `sheetId` | Public **EGRI Election Data** Google Sheet ID. |
+| `publishedCsvBase` | Default live source: the sheet's **Publish to web** CSV base URL. Tabs are requested as `{base}?gid={1001–1020}&single=true&output=csv` with `credentials: "omit"`. |
+| `apiKey` | Optional Sheets API v4 key from `VITE_SHEETS_API_KEY`; when set it is added as a fallback after published CSV. |
 | `refreshMinutes` | Background refresh interval while the tab is visible (15 minutes). |
 | `staleAfterMinutes` | Freshness threshold for the **Delayed** pill (180 minutes). |
 | `pollingDates` | Polling-date markers on the Trends chart. Current values are placeholders: Presidential `2027-01-16`, Governorship `2027-02-06`. Confirm with EGRI before launch. |
@@ -232,9 +238,9 @@ All site settings live in [`src/config.ts`](src/config.ts):
 | `dataSource` | Build/runtime default from `VITE_DATA_SOURCE`: `sample` or `live`. |
 | `sampleSince` | Start of the "Since 1 Jul" analysis window (`2026-07-01`). |
 
-### Adding a Sheets API key
+### Optional Sheets API key
 
-Without a key the dashboard uses Google Sheets' gviz CSV endpoint (`docs.google.com`). With a key it uses the Sheets API v4 `values:batchGet` endpoint (`sheets.googleapis.com`) for all tabs in one request.
+By default the dashboard uses the public **Publish to web** CSV links (no key needed). If `VITE_SHEETS_API_KEY` is set, the Sheets API v4 adapter (metadata gid→title lookup, then `values:batchGet` by title) is available as a fallback after the published CSV source, with gviz strictly last.
 
 1. In Google Cloud Console, create or select a project.
 2. Enable **Google Sheets API**.
@@ -257,16 +263,19 @@ A referrer-restricted key is expected to be present in the client bundle and is 
 
 - TypeScript (`tsc --noEmit`)
 - ESLint with zero warnings
-- 47 Vitest unit tests
+- 59 Vitest unit tests
 - Vite production build
 
-Unit tests cover CSV/API parsing and type coercion (including rejection of the raw `Incidents` header for every public tab), filter and URL state, Status filter semantics (Verified = all rows; Confirmed only = `Confirmed` or `Resolved`), unfiltered KPI agreement with `agg_kpis`, OLS against known data, state/LGA normalisation, Lagos date handling, theme/term derivations, polling buckets, LGA joins, `pub_meta` gate behavior, legacy-cache clearing, valid-status-only cache writes, cached refresh fallback, and 37-state map data when every state is empty.
+Unit tests cover CSV parsing and HTML-error rejection, DICTIONARY parsing and per-cell type/nullable/enum/key validation, raw-workbook header rejection, `pub_meta` schema/status/key/row-count parsing, published CSV gid URLs and fallback order, `data_version` mismatch retry, section 11 status notices, schema-major update gate, `data_version` cache keys, filter and URL state, Status semantics, unfiltered KPI agreement with `agg_kpis`, nullable `change_7d`, OLS against known data, state/LGA normalisation, Lagos date handling, theme/term derivations, polling buckets, LGA joins and 37-state maps.
 
-`npm run e2e` runs 8 Playwright checks:
+`npm run e2e` runs 11 Playwright checks:
 
 - Every sample route loads without console errors
-- Live mode shows **Data not available yet** and no figures for a mismatched sheet response (mocked)
-- Live mode against the current public sheet shows **Data not available yet**, requests only the 18 public tab names, rejects raw headers, and leaves no cache
+- Live mode shows **Data not available yet** for invalid `pub_meta` and clears legacy caches
+- Live mode reads `pub_meta` first by gid and rejects raw headers
+- Live mode renders a validated schema 6.0 sheet with empty risk/bulletins, hidden blank `change_7d`, stale news note and pending 28-day comparison message
+- Live mode stops with **Dashboard needs updating** for a non-6.x schema major
+- A non-OK run keeps cached data and shows the contract's section 11 wording
 - Every filter changes KPI figures and URL state (Period, Geography, Category, Status, custom range)
 - Media updates under filters
 - Clicking a state map opens the LGA drill-down
@@ -280,7 +289,7 @@ Unit tests cover CSV/API parsing and type coercion (including rejection of the r
 1. Push the repository to GitHub with `main` as the default branch.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. Every push to `main` (or a manual run) executes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): `npm ci`, `npm run check`, upload `dist/`, deploy to GitHub Pages.
-4. Add the optional repository secret `VITE_SHEETS_API_KEY` for the Sheets API adapter in production.
+4. No key is required for live data (published CSV links are public). Optionally add the repository secret `VITE_SHEETS_API_KEY` to enable the Sheets API fallback.
 
 The deployment target is `dashboard.egrinstiute.org`, stored in `public/CNAME`. At the DNS provider, create a `CNAME` record for `dashboard` pointing to `<your-github-username>.github.io`, wait for propagation, then enable **Enforce HTTPS** in Pages settings. If deploying to a project URL such as `https://<user>.github.io/<repo>/` without a custom domain, delete `public/CNAME` and update `siteUrl`, Open Graph URLs, and README domain references. Vite's relative `base: "./"` and hash routing keep assets working on project Pages without rewrite rules.
 
@@ -295,7 +304,7 @@ Replace [`public/brand/logo.svg`](public/brand/logo.svg) with EGRI's official lo
 ```text
 index.html, src/main.tsx, src/app.tsx, src/styles.css  app shell, router, filters, styles
 src/config.ts                                           site settings
-src/data/{schema,adapters,source}.ts                    typed 18-tab allowlist, Google/sample adapters, cache
+src/data/{schema,adapters,source}.ts                    schema 6.0 tabs, DICTIONARY validation, adapters, cache
 src/lib/{dates,filters,derive,ols,geo,polylabel,...}.ts browser analytics and helpers
 src/charts/{echarts,maps}.ts                            tree-shaken ECharts and map options
 src/components/*                                        chart card, table toggle, KPIs, UI
@@ -311,14 +320,15 @@ screenshots/                                            captured page screenshot
 
 ## Known limitations and launch items
 
-- **Live public tabs are not published yet.** The public workbook currently exposes only four raw operational tabs, not the 18 dashboard tabs. Live mode therefore shows **Data not available yet**; this is the expected gate, not a browser error. Publish `pub_meta` and the remaining schema tabs to activate live figures without code changes.
-- **Raw operational tabs are permanently excluded from the public dashboard.** gviz can silently return the first raw tab when a public tab name is missing; the loader rejects that header and never admits its rows into app state.
+- **Published CSVs refresh a few minutes after each hourly run.** If `pub_meta` and a data tab carry different `data_version` values in one load, the app retries once after 60 seconds.
+- **README row count.** Google's CSV export omits trailing blank rows, so README's exported count can differ from `rows_README`; README is a human notes tab, so its DICTIONARY columns are validated but its row count is not enforced.
+- **Raw operational tabs are permanently excluded from the public dashboard.** The loader uses only the 20 published public tabs by gid and rejects raw-workbook headers.
 - Polling dates, contact email, `siteUrl`, and the `dashboard.egrinstiute.org` domain are placeholders to confirm with EGRI before public launch.
 - Risk approval dates and public-safe 72-hour LGA publication are applied by EGRI before data reaches the sheet; the browser displays the published result and cannot enforce or reveal delayed records.
 - Computations happen in the browser. Media cards use aggregate tabs on the default path and recompute from headline rows under filters.
 - The Status filter operates only on already-verified `Election Data` rows: **Verified** shows all rows; **Confirmed only** shows `Confirmed` or `Resolved`. The browser never re-verifies rows and never filters by `dup_of` or `urgency`.
 - The 95% prediction band uses a two-sided t critical-value table up to 30 degrees of freedom and falls back to 1.96 beyond that. It is an indicative linear range, not a forecast.
-- gviz and Sheets API are subject to Google rate limits and the sheet's sharing settings. The referrer-restricted API key is visible in the client, as expected for a static site; the restriction is what protects it.
+- Published CSV links, gviz and Sheets API are subject to Google rate limits. Optional API keys are referrer-restricted and visible in the client, as expected for a static site.
 - Fonts load from Google Fonts with system fallbacks. ECharts, Preact and PapaParse are bundled; no analytics, trackers, cookies, or other third-party scripts are included.
 - The 2.5-second first-load target on a mid-range phone over 4G has not been separately benchmarked on a physical device.
 - Screenshots in `screenshots/` are generated from synthetic sample mode data and are not real incident figures.

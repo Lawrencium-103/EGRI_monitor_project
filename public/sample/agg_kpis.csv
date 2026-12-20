@@ -1,6 +1,7 @@
 metric,value,change_7d,as_of
-verified_incidents,32,-1,2026-12-19
-confirmed_deaths,14,-1,2026-12-19
-confirmed_injuries,38,1,2026-12-19
-states_affected,16,-1,2026-12-19
-high_critical_states,5,1,2026-12-19
+verified_incidents,32,-1,2026-12-19 16:32
+confirmed_deaths,14,-1,2026-12-19 16:32
+confirmed_injuries,38,1,2026-12-19 16:32
+states_affected,16,-1,2026-12-19 16:32
+high_critical_states,5,1,2026-12-19 16:32
+headlines_28d,247,8,2026-12-19 16:32
