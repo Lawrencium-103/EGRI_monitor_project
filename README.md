@@ -25,14 +25,14 @@ A public-interest dashboard for verified incidents, state and LGA risk, trends, 
   <img src="public/og.png" alt="EGRI Election Security Monitor — verified election-security incidents, risk by state and LGA, trends and media narratives for Nigeria's 2027 elections" width="100%" />
 </p>
 
-|  |  |
-|---|---|
-| **Property of** | **Effective Governance Research Institute (EGRI)** |
-| **Founder, EGRI** | **Mr. Fahad** |
-| **Owner** | **Mr. Segun Jon Dominic** |
-| **Developer & Maintainer** | **Lawrence Oladeji** — [github.com/Lawrencium-103](https://github.com/Lawrencium-103) |
-| **Repository** | [egriinstitute/Election-Secirity-Monitor](https://github.com/egriinstitute/Election-Secirity-Monitor) |
-| **Deployment target** | `https://dashboard.egrinstiute.org` — pending final domain and Google Sheet activation |
+|  |  |  |
+|---|---|---|
+| **Property of** | **Effective Governance Research Institute (EGRI)** | [egrinstiute.org](https://egrinstiute.org/) |
+| **Founder, EGRI** | **Mr. Fahad Aliyu Muhammed** | [WhatsApp](https://wa.me/2347089871314) |
+| **Owner** | **Mr. John Sunday Dominic** | [WhatsApp](https://wa.me/2348183522116) |
+| **Developer & Maintainer** | **Lawrence Oladeji** — [github.com/Lawrencium-103](https://github.com/Lawrencium-103) | [WhatsApp](https://wa.me/2349038819790) · [GitHub](https://github.com/Lawrencium-103) |
+| **Repository** | [egriinstitute/Election-Secirity-Monitor](https://github.com/egriinstitute/Election-Secirity-Monitor) | |
+| **Deployment target** | `https://dashboard.egrinstiute.org` — pending final domain and Google Sheet activation | |
 
 ---
 
