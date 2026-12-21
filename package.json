@@ -9,10 +9,10 @@
   "homepage": "https://dashboard.egrinstiute.org",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lawrencium-103/EGRI_monitor_project.git"
+    "url": "git+https://github.com/egriinstitute/Election-Secirity-Monitor.git"
   },
   "bugs": {
-    "url": "https://github.com/Lawrencium-103/EGRI_monitor_project/issues"
+    "url": "https://github.com/egriinstitute/Election-Secirity-Monitor/issues"
   },
   "scripts": {
     "dev": "vite",

@@ -31,7 +31,7 @@ A public-interest dashboard for verified incidents, state and LGA risk, trends, 
 | **Founder, EGRI** | **Mr. Fahad** |
 | **Owner** | **Mr. Segun Jon Dominic** |
 | **Developer & Maintainer** | **Lawrence Oladeji** — [github.com/Lawrencium-103](https://github.com/Lawrencium-103) |
-| **Repository** | [Lawrencium-103/EGRI_monitor_project](https://github.com/Lawrencium-103/EGRI_monitor_project) |
+| **Repository** | [egriinstitute/Election-Secirity-Monitor](https://github.com/egriinstitute/Election-Secirity-Monitor) |
 | **Deployment target** | `https://dashboard.egrinstiute.org` — pending final domain and Google Sheet activation |
 
 ---
@@ -193,8 +193,8 @@ Contract and publish specification are saved in [`docs/schema-contract.pdf`](doc
 Requirements: **Node 20 or newer** and npm.
 
 ```powershell
-git clone https://github.com/Lawrencium-103/EGRI_monitor_project.git
-cd EGRI_monitor_project
+git clone https://github.com/egriinstitute/Election-Secirity-Monitor.git
+cd Election-Secirity-Monitor
 npm install
 npm run dev
 ```
@@ -341,10 +341,10 @@ screenshots/                                            captured page screenshot
 |---|---|
 | **Founder, EGRI** | **Mr. Fahad** |
 | **Owner** | **Mr. Segun Jon Dominic** |
-| **Developer & Maintainer** | **Lawrence Oladeji** — [GitHub profile](https://github.com/Lawrencium-103) · [Project repository](https://github.com/Lawrencium-103/EGRI_monitor_project) |
+| **Developer & Maintainer** | **Lawrence Oladeji** — [GitHub profile](https://github.com/Lawrencium-103) · [Project repository](https://github.com/egriinstitute/Election-Secirity-Monitor) |
 | **Institution** | **Effective Governance Research Institute (EGRI)** — Kaduna, Nigeria |
 
-For development, collaboration, or project enquiries, contact **Lawrence Oladeji** through [GitHub](https://github.com/Lawrencium-103) or open an issue in the [project repository](https://github.com/Lawrencium-103/EGRI_monitor_project).
+For development, collaboration, or project enquiries, contact **Lawrence Oladeji** through [GitHub](https://github.com/Lawrencium-103) or open an issue in the [project repository](https://github.com/egriinstitute/Election-Secirity-Monitor).
 
 Dashboard data corrections use the configured EGRI correction contact in [`src/config.ts`](src/config.ts); confirm the final public address with EGRI before launch.
 
