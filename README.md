@@ -337,12 +337,11 @@ screenshots/                                            captured page screenshot
 
 **Election Security Monitor is the property of the Effective Governance Research Institute (EGRI), Kaduna, Nigeria.**
 
-| Role | Credit |
-|---|---|
-| **Founder, EGRI** | **Mr. Fahad** |
-| **Owner** | **Mr. Segun Jon Dominic** |
-| **Developer & Maintainer** | **Lawrence Oladeji** — [GitHub profile](https://github.com/Lawrencium-103) · [Project repository](https://github.com/egriinstitute/Election-Secirity-Monitor) |
-| **Institution** | **Effective Governance Research Institute (EGRI)** — Kaduna, Nigeria |
+| Role | Name | Contact |
+|---|---|---|
+| **Founder, EGRI** | **Mr. Fahad Aliyu Muhammed** | [egrinstiute.org](https://egrinstiute.org/) · [WhatsApp](https://wa.me/2347089871314) |
+| **Owner** | **Mr. John Sunday Dominic** | [WhatsApp](https://wa.me/2348183522116) |
+| **Developer & Maintainer** | **Lawrence Oladeji** — [GitHub profile](https://github.com/Lawrencium-103) · [Project repository](https://github.com/egriinstitute/Election-Secirity-Monitor) | [WhatsApp](https://wa.me/2349038819790) · [GitHub](https://github.com/Lawrencium-103) |
 
 For development, collaboration, or project enquiries, contact **Lawrence Oladeji** through [GitHub](https://github.com/Lawrencium-103) or open an issue in the [project repository](https://github.com/egriinstitute/Election-Secirity-Monitor).
 
