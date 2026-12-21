@@ -3,6 +3,8 @@ dist/
 test-results/
 playwright-report/
 scripts/.cache/
+dashboard-deploy/
+dashboard-deploy.zip
 *.log
 .env.local
 .env.*.local

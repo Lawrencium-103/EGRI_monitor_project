@@ -32,7 +32,7 @@ A public-interest dashboard for verified incidents, state and LGA risk, trends, 
 | **Owner** | **Mr. John Sunday Dominic** | [WhatsApp](https://wa.me/2348183522116) |
 | **Developer & Maintainer** | **Lawrence Oladeji** — [github.com/Lawrencium-103](https://github.com/Lawrencium-103) | [WhatsApp](https://wa.me/2349038819790) · [GitHub](https://github.com/Lawrencium-103) |
 | **Repository** | [egriinstitute/Election-Secirity-Monitor](https://github.com/egriinstitute/Election-Secirity-Monitor) | |
-| **Deployment target** | `https://dashboard.egrinstiute.org` — pending final domain and Google Sheet activation | |
+| **Live URL** | [dashboard.egrinstiute.org](https://dashboard.egrinstiute.org) | |
 
 ---
 
@@ -323,7 +323,7 @@ screenshots/                                            captured page screenshot
 - **Published CSVs refresh a few minutes after each hourly run.** If `pub_meta` and a data tab carry different `data_version` values in one load, the app retries once after 60 seconds.
 - **README row count.** Google's CSV export omits trailing blank rows, so README's exported count can differ from `rows_README`; README is a human notes tab, so its DICTIONARY columns are validated but its row count is not enforced.
 - **Raw operational tabs are permanently excluded from the public dashboard.** The loader uses only the 20 published public tabs by gid and rejects raw-workbook headers.
-- Polling dates, contact email, `siteUrl`, and the `dashboard.egrinstiute.org` domain are placeholders to confirm with EGRI before public launch.
+- Polling dates and contact email are placeholders to confirm with EGRI before public launch.
 - Risk approval dates and public-safe 72-hour LGA publication are applied by EGRI before data reaches the sheet; the browser displays the published result and cannot enforce or reveal delayed records.
 - Computations happen in the browser. Media cards use aggregate tabs on the default path and recompute from headline rows under filters.
 - The Status filter operates only on already-verified `Election Data` rows: **Verified** shows all rows; **Confirmed only** shows `Confirmed` or `Resolved`. The browser never re-verifies rows and never filters by `dup_of` or `urgency`.
